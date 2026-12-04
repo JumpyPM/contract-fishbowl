@@ -835,7 +835,7 @@ button.brand { background: none; border: 0; padding: 0; cursor: pointer; color: 
 .bottle-spout { stroke: var(--bar); stroke-width: 5; stroke-linecap: round; }
 .wheel-rim { fill: none; stroke: var(--bar); stroke-width: 7; }
 .wheel-spokes line { stroke: var(--bar); stroke-width: 2.5; opacity: 0.7; }
-.wheel-spokes { transform-box: view-box; transform-origin: 900px 170px; animation: wheel-spin 14s linear infinite; }
+.wheel-spokes { transform-box: view-box; transform-origin: 900px 170px; animation: wheel-spin 24s linear infinite; }
 .wheel-hub { fill: var(--bar); }
 .wheel-stand { fill: none; stroke: var(--bar); stroke-width: 6; stroke-linejoin: round; }
 .food-bowl { fill: var(--accent); opacity: 0.55; }

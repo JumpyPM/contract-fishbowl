@@ -62,7 +62,7 @@ export function Fishbowl({ contracts, all, settings, paused, habitat = "fish", o
   const hoverRef = useRef<string | null>(null);
   hoverRef.current = hover;
   // Fish always swim unless paused. They move at a calm pace, and more slowly still if the computer asks websites to reduce motion.
-  const pace = reduceMotion ? 0.2 : 0.4;
+  const pace = reduceMotion ? 0.11 : 0.22;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
@@ -194,7 +194,7 @@ export function Fishbowl({ contracts, all, settings, paused, habitat = "fish", o
           if (p.y < top + myTop) p.vy += 0.05 * dt;
           if (p.y > bottom - my) p.vy -= 0.05 * dt;
           // Big ones are slow and calm; small ones dart about
-          const max = habitat === "fish" ? 0.35 + 22 / (r + 10) : habitat === "hamster" ? 0.45 + 28 / (r + 10) : 0.55 + 34 / (r + 10);
+          const max = habitat === "fish" ? 0.35 + 22 / (r + 10) : habitat === "hamster" ? 0.35 + 22 / (r + 10) : 0.4 + 24 / (r + 10);
           if (!go) {
             p.vx *= Math.pow(0.86, dt);
             p.vy *= Math.pow(0.86, dt);
