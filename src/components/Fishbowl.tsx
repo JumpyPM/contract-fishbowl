@@ -61,8 +61,8 @@ export function Fishbowl({ contracts, all, settings, paused, habitat = "fish", o
   const [hover, setHover] = useState<string | null>(null);
   const hoverRef = useRef<string | null>(null);
   hoverRef.current = hover;
-  // Fish always swim unless paused. If the computer asks websites to reduce motion, they swim at half speed.
-  const pace = reduceMotion ? 0.5 : 1;
+  // Fish always swim unless paused. They move at a calm pace, and more slowly still if the computer asks websites to reduce motion.
+  const pace = reduceMotion ? 0.2 : 0.4;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
