@@ -49,6 +49,7 @@ export interface Step {
   done: boolean;
   doneAt?: string | null;
   lastRemindedAt?: string | null;
+  dependsOn?: string[]; // ids of steps (on this contract or the one it sits under) that must be done first
 }
 
 export interface Payment {

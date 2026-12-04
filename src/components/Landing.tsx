@@ -1,73 +1,203 @@
+import { useEffect, useMemo, useState } from "react";
+import { demoData, demoSettings } from "../demo/data";
+import { DEFAULT_SETTINGS, Settings } from "../lib/types";
+import { Fishbowl } from "./Fishbowl";
+import { Icon } from "./Icons";
+
 interface Props {
   hasOwnData: boolean;
   onDemo: () => void;
   onOwn: () => void;
 }
 
+const TOUR = [
+  { id: "bowl", label: "Fishbowl", icon: Icon.fish, img: "bowl", text: "Every contract in one tank. Size is the ceiling; colour and a badge show health. Hover for details, click to open." },
+  { id: "contracts", label: "Contracts", icon: Icon.layers, img: "contracts", text: "IQCs with their task orders and subcontracts beneath, each with utilization against its ceiling and time elapsed." },
+  { id: "detail", label: "Contract page", icon: Icon.money, img: "detail", text: "Stage, money and time, flags, the steps each person owns (and what they wait for), payments and linked subks." },
+  { id: "pipeline", label: "Pipeline", icon: Icon.board, img: "pipeline", text: "Drafting to closeout on one board. Drag a card to move it along; each card shows its next step and top flag." },
+  { id: "reminders", label: "Reminders", icon: Icon.send, img: "reminders", text: "One reminder per person, drafted by Claude or written by you. Save as Outlook drafts or send after confirming." },
+  { id: "import", label: "Add from document", icon: Icon.doc, img: "import", text: "Paste an award or modification. Claude fills in the record, deadlines, payments and subks, and points out unusual terms." },
+];
+
 const FEATURES = [
-  {
-    title: "The contract fishbowl",
-    text: "Every contract swims in one tank. Bigger fish have bigger ceilings; colour and a badge show health, worked out from flags like a past-due payment, a renewal deadline or spending ahead of schedule.",
-  },
-  {
-    title: "IQCs, task orders and subks together",
-    text: "Track each IQC with its ceiling and ordering period, the task orders placed under it, and the subcontracts that support them. See how much of every ceiling is already used.",
-  },
-  {
-    title: "Every stage, at a glance",
-    text: "Drafting, negotiation, compliance review, signature, execution, renewal and closeout on one board. Move a contract along as it progresses.",
-  },
-  {
-    title: "Reminders that get things moving",
-    text: "Each step has an owner and a date: review, sign, renew, set a meeting. Claude drafts one polite reminder per person; you save them as Outlook drafts or send them after confirming.",
-  },
-  {
-    title: "Paste a contract, get a record",
-    text: "Paste an award, task order or modification. Claude fills in the number, PoP, ceiling, deadlines, payments and subks, and points out unusual terms. You review before saving.",
-  },
-  {
-    title: "A portfolio briefing in seconds",
-    text: "Claude summarizes the whole portfolio: what's healthy, what needs attention first, and who should do what this week.",
-  },
+  { icon: Icon.fish, title: "The contract fishbowl", text: "Spot trouble at a glance: big red fish with a badge are large contracts at risk. Task orders school around their IQC." },
+  { icon: Icon.layers, title: "IQCs, task orders and subks", text: "Track each IQC's ceiling and ordering period, the orders placed under it, and the subcontracts supporting them." },
+  { icon: Icon.spark, title: "Health that updates itself", text: "Flags from late payments, renewal deadlines, PoP ending, spending ahead of time, ceilings nearly used and overdue steps." },
+  { icon: Icon.board, title: "Every stage on one board", text: "Negotiation, compliance review, signature, execution, renewal, closeout. Move contracts along as they progress." },
+  { icon: Icon.send, title: "Reminders that unblock", text: "Steps have owners and dates, and can wait for each other. Nudge the right person, by email, after you confirm." },
+  { icon: Icon.doc, title: "Paste a contract, get a record", text: "Claude reads the document so you don't retype it, and lists the terms worth a second look." },
 ];
 
 export function Landing({ hasOwnData, onDemo, onOwn }: Props) {
+  const [tour, setTour] = useState(0);
+  const [auto, setAuto] = useState(true);
+  useEffect(() => {
+    if (!auto) return;
+    const t = setInterval(() => setTour((i) => (i + 1) % TOUR.length), 5000);
+    return () => clearInterval(t);
+  }, [auto]);
+  const cur = TOUR[tour];
+  // A live bowl of the demo portfolio (computed only; nothing is saved).
+  const sample = useMemo(() => demoData().contracts, []);
+  const sampleSettings = useMemo(() => ({ ...DEFAULT_SETTINGS, ...demoSettings() }) as Settings, []);
+
   return (
     <div className="landing">
+      <div className="landing-glow" aria-hidden />
       <header className="landing-top">
         <div className="brand">
-          <img src="./favicon.svg" alt="" width={24} height={24} />
+          <img src="./favicon.svg" alt="" width={26} height={26} />
           <strong>Contract Fishbowl</strong>
         </div>
-        <a className="link" href="https://github.com/JumpyPM/contract-fishbowl" target="_blank" rel="noreferrer">
-          View on GitHub
-        </a>
+        <nav className="landing-nav">
+          <a className="link" href="#tour">
+            Tour
+          </a>
+          <a className="link" href="#features">
+            Features
+          </a>
+          <a className="link" href="https://github.com/JumpyPM/contract-fishbowl" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+        </nav>
       </header>
 
-      <section className="hero">
-        <p className="eyebrow">For contracts and program managers</p>
-        <h1>See every contract's health at a glance.</h1>
-        <p className="hero-lede">
-          Contract Fishbowl is a free, open-source tracker for contracts, IQCs, task orders and subcontracts. It shows
-          ceilings, utilization, periods of performance and stages, flags what's going wrong, and reminds the right
-          people to act, with Claude's help.
-        </p>
+      <section className="hero hero-split">
+        <div className="hero-copy">
+          <p className="eyebrow">
+            <span className="eyebrow-dot" aria-hidden /> For contracts and program managers
+          </p>
+          <h1>
+            See every contract's <span className="hl">health</span> at a glance.
+          </h1>
+          <p className="hero-lede">
+            A free, open-source tracker for contracts, IQCs, task orders and subcontracts: ceilings, utilization, periods
+            of performance and stages, with flags for what's going wrong and reminders for whoever needs to act.
+          </p>
+          <div className="cta">
+            <button className="cta-primary" onClick={onDemo}>
+              <span className="cta-title">
+                <Icon.play /> Explore the demo
+              </span>
+              <span className="cta-sub">A sample portfolio, already filled in. No sign-up, no API key.</span>
+            </button>
+            <button className="cta-secondary" onClick={onOwn}>
+              <span className="cta-title">{hasOwnData ? "Continue with my data →" : "Start with my own data →"}</span>
+              <span className="cta-sub">AI helpers use your own Claude API key. Your data stays in your browser.</span>
+            </button>
+          </div>
+        </div>
+        <div className="hero-visual">
+          <div className="browser hero-bowl">
+            <div className="browser-bar" aria-hidden>
+              <i />
+              <i />
+              <i />
+              <span>contract fishbowl · live demo</span>
+            </div>
+            <Fishbowl contracts={sample} all={sample} settings={sampleSettings} paused={false} onOpen={onDemo} />
+          </div>
+          <div className="float-card fc-1" aria-hidden>
+            <span className="fc-icon bad">!!</span>
+            <span>
+              <strong>4 contracts at risk</strong>
+              <small>Late payment, option deadline…</small>
+            </span>
+          </div>
+          <div className="float-card fc-2" aria-hidden>
+            <span className="fc-icon">
+              <Icon.money />
+            </span>
+            <span>
+              <strong>94% of IQC ordered</strong>
+              <small>Ceiling increase needed</small>
+            </span>
+          </div>
+          <div className="float-card fc-3" aria-hidden>
+            <span className="fc-icon">
+              <Icon.send />
+            </span>
+            <span>
+              <strong>6 reminders ready</strong>
+              <small>Sent only after you confirm</small>
+            </span>
+          </div>
+          <p className="hero-hint">Hover a fish. Click one to open the demo.</p>
+        </div>
+      </section>
 
-        <div className="cta">
-          <button className="cta-primary" onClick={onDemo}>
-            <span className="cta-title">Explore the demo →</span>
-            <span className="cta-sub">A sample portfolio, already filled in. No sign-up, no API key.</span>
-          </button>
-          <button className="cta-secondary" onClick={onOwn}>
-            <span className="cta-title">{hasOwnData ? "Continue with my data" : "Start with my own data"}</span>
-            <span className="cta-sub">AI helpers use your own Claude API key. Your data stays in your browser.</span>
+      <section className="facts-strip" aria-label="At a glance">
+        <div>
+          <Icon.user />
+          <span>
+            <strong>No sign-up</strong> nothing to install
+          </span>
+        </div>
+        <div>
+          <Icon.lock />
+          <span>
+            <strong>Private</strong> runs in your browser
+          </span>
+        </div>
+        <div>
+          <Icon.mail />
+          <span>
+            <strong>Outlook</strong> drafts and sends, after you confirm
+          </span>
+        </div>
+        <div>
+          <Icon.code />
+          <span>
+            <strong>Open source</strong> MIT licence
+          </span>
+        </div>
+      </section>
+
+      <section className="tour" id="tour">
+        <h2 className="section-title">Take the tour</h2>
+        <div className="tour-tabs" role="tablist" aria-label="Screens">
+          {TOUR.map((t, i) => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={i === tour}
+              className={i === tour ? "on" : ""}
+              onClick={() => {
+                setTour(i);
+                setAuto(false);
+              }}
+            >
+              <t.icon />
+              {t.label}
+              {i === tour && auto && <span className="tour-progress" key={tour} aria-hidden />}
+            </button>
+          ))}
+        </div>
+        <div className="tour-stage" onMouseEnter={() => setAuto(false)}>
+          <p className="tour-text">{cur.text}</p>
+          <div className="browser">
+            <div className="browser-bar" aria-hidden>
+              <i />
+              <i />
+              <i />
+              <span>contract fishbowl · {cur.label.toLowerCase()}</span>
+            </div>
+            <img key={cur.id} className="tour-img" src={`./screens/${cur.img}.jpg`} alt={`Contract Fishbowl: ${cur.label}`} loading="lazy" />
+          </div>
+          <button className="cta-primary small-cta" onClick={onDemo}>
+            <span className="cta-title">
+              <Icon.play /> Try it yourself in the demo
+            </span>
           </button>
         </div>
       </section>
 
-      <section className="features">
+      <section className="features" id="features">
         {FEATURES.map((f) => (
           <div key={f.title} className="feature">
+            <span className="feature-icon">
+              <f.icon />
+            </span>
             <h3>{f.title}</h3>
             <p>{f.text}</p>
           </div>
@@ -75,29 +205,50 @@ export function Landing({ hasOwnData, onDemo, onOwn }: Props) {
       </section>
 
       <section className="how">
-        <h2>How it works</h2>
-        <ol>
+        <h2 className="section-title">How it works</h2>
+        <ol className="how-steps">
           <li>
-            <strong>Add contracts.</strong> Type them in, or paste a contract or modification and let Claude fill in the
-            fields.
+            <span className="how-icon">
+              <Icon.doc />
+            </span>
+            <strong>Add contracts</strong>
+            <span>Type them in, or paste a contract and let Claude fill in the fields.</span>
           </li>
           <li>
-            <strong>Watch the bowl.</strong> Health updates itself from dates, payments, spending and steps. Click any
-            fish for the full record.
+            <span className="how-icon">
+              <Icon.fish />
+            </span>
+            <strong>Watch the bowl</strong>
+            <span>Health updates itself from dates, payments, spending and steps.</span>
           </li>
           <li>
-            <strong>Nudge.</strong> Send reminders to whoever owns the next step, and move contracts through the
-            pipeline.
+            <span className="how-icon">
+              <Icon.send />
+            </span>
+            <strong>Nudge</strong>
+            <span>Remind whoever owns the next step, and move contracts through the pipeline.</span>
           </li>
         </ol>
       </section>
 
       <section className="privacy-strip">
+        <span className="privacy-icon">
+          <Icon.lock />
+        </span>
         <p>
-          <strong>No server, no account.</strong> Contract Fishbowl runs entirely in your browser. Contract text goes
-          only to Anthropic's API, with your own key, when you use an AI helper, and email goes through your own Outlook
+          <strong>No server, no account.</strong> Contract Fishbowl runs entirely in your browser. Contract text goes only
+          to Anthropic's API, with your own key, when you use an AI helper, and email goes through your own Outlook
           account if you connect it. The demo sends nothing anywhere.
         </p>
+      </section>
+
+      <section className="final-cta">
+        <h2>Jump into a sample portfolio in 10 seconds.</h2>
+        <button className="cta-primary" onClick={onDemo}>
+          <span className="cta-title">
+            <Icon.play /> Explore the demo
+          </span>
+        </button>
       </section>
 
       <footer className="footer">

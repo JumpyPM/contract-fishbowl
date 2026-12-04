@@ -20,7 +20,9 @@ portfolio (no sign-up, no API key), or **Start with my own data**.
   closeout → closed, on a pipeline board (drag a card or use its menu) and on each contract's page.
 - **Steps and reminders:** each step (review, sign, renew, set meeting, submit, approve, pay) has an owner
   and date. Reminders drafts one email per person; copy it, open it in your mail app, save it as an
-  Outlook draft, or send it from Outlook **after confirming**.
+  Outlook draft, or send it from Outlook **after confirming**. A step can wait for another step (on the
+  same contract or its parent); waiting steps are left out of reminders by default. You can also write
+  your own reminder.
 - **AI helpers (optional, your own Claude API key):** paste a contract or modification and Claude fills in
   the record, deadlines, payments, subks and unusual terms for you to review; Claude drafts the reminder
   emails; and Claude writes a portfolio briefing.

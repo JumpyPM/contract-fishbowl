@@ -1,6 +1,6 @@
 import { daysFromToday } from "./dates";
 import { today } from "./storage";
-import { Contract, Flag, Health, Settings, STEP_LABEL } from "./types";
+import { Contract, Flag, Health, Settings, Step, STEP_LABEL } from "./types";
 
 const DAY = 86_400_000;
 const parse = (iso: string) => new Date(iso + "T00:00:00").getTime();
@@ -107,3 +107,15 @@ export const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /** Days until a date, for sorting; far future when missing. */
 export const daysUntil = (iso: string | null) => (iso ? Math.round((parse(iso) - parse(today())) / DAY) : 99999);
+
+/** Every step in the portfolio, with the contract it belongs to. */
+export function allSteps(all: Contract[]): Map<string, { step: Step; contract: Contract }> {
+  const m = new Map<string, { step: Step; contract: Contract }>();
+  for (const c of all) for (const st of c.steps) m.set(st.id, { step: st, contract: c });
+  return m;
+}
+
+/** The unfinished steps this one is waiting for. */
+export function waitingFor(st: Step, all: Contract[], index = allSteps(all)): { step: Step; contract: Contract }[] {
+  return (st.dependsOn ?? []).map((id) => index.get(id)).filter((x): x is { step: Step; contract: Contract } => !!x && !x.step.done);
+}

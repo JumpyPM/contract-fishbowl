@@ -5,6 +5,7 @@ import { isDemo } from "../lib/mode";
 import { createDraft, currentAccount, msClientId, sendEmail, signIn } from "../lib/outlook";
 import { today, uid } from "../lib/storage";
 import { Contract, findPerson, Settings, STEP_LABEL } from "../lib/types";
+import { allSteps, waitingFor } from "../lib/health";
 import { demoReminders as templateReminders } from "../demo/responses";
 
 interface Props {
@@ -25,6 +26,7 @@ interface Draft {
   body: string;
   include: boolean;
   stepIds: string[];
+  own?: boolean;
   state: "idle" | "working" | "sent" | "drafted" | "error";
   error?: string;
 }
@@ -40,6 +42,7 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
   const [signedIn, setSignedIn] = useState(false);
   const [sending, setSending] = useState(false);
+  const [writing, setWriting] = useState(false);
   const t = today();
   const focus = focusId ? all.find((c) => c.id === focusId) : undefined;
   const me = findPerson(settings.people, settings.myName)?.name ?? settings.myName;
@@ -55,7 +58,8 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
 
   // Every open step with a named owner, with the contract it belongs to.
   const items = useMemo(() => {
-    const out: (ReminderItem & { contractId: string; lastRemindedAt?: string | null })[] = [];
+    const out: (ReminderItem & { contractId: string; lastRemindedAt?: string | null; waiting: string[] })[] = [];
+    const index = allSteps(all);
     for (const c of all) {
       if (c.stage === "closed") continue;
       if (focus && c.id !== focus.id) continue;
@@ -73,6 +77,7 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
           context: stepContext(c),
           contractId: c.id,
           lastRemindedAt: s.lastRemindedAt,
+          waiting: waitingFor(s, all, index).map((w) => `${w.step.title}${w.contract.id !== c.id ? ` (${w.contract.number})` : ""}`),
         });
       }
     }
@@ -81,9 +86,10 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
   }, [all, settings.people, settings.myName, win, focus]);
   const noOwner = all.reduce((n, c) => n + (c.stage === "closed" ? 0 : c.steps.filter((s) => !s.done && !s.owner.trim()).length), 0);
 
-  const isChosen = (id: string) => (chosen ? chosen.has(id) : true);
+  // Steps still waiting for something else are left out unless you tick them.
+  const isChosen = (id: string) => (chosen ? chosen.has(id) : !items.find((i) => i.id === id)?.waiting.length);
   const toggle = (id: string) => {
-    const n = new Set(chosen ?? items.map((i) => i.id));
+    const n = new Set(chosen ?? items.filter((i) => !i.waiting.length).map((i) => i.id));
     if (n.has(id)) n.delete(id);
     else n.add(id);
     setChosen(n);
@@ -96,7 +102,7 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
     setBusy(true);
     setProgress(0);
     try {
-      const plain = selectedItems.map(({ contractId: _c, lastRemindedAt: _l, ...rest }) => rest);
+      const plain = selectedItems.map(({ contractId: _c, lastRemindedAt: _l, waiting: _w, ...rest }) => rest);
       const r = useClaude ? await draftReminders(settings, plain, setProgress) : templateReminders(settings, plain);
       const valid = new Set(selectedItems.map((i) => i.id));
       setDrafts(
@@ -170,6 +176,23 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
         </div>
       </header>
 
+      <div className="row end own-row">
+        <button className="btn" onClick={() => setWriting(true)} disabled={writing}>
+          ✎ Write my own reminder
+        </button>
+      </div>
+      {writing && (
+        <OwnReminder
+          settings={settings}
+          items={items}
+          onCancel={() => setWriting(false)}
+          onAdd={(d) => {
+            setDrafts((ds) => [{ ...d, key: uid(), include: true, state: "idle", own: true }, ...(ds ?? [])]);
+            setWriting(false);
+          }}
+        />
+      )}
+
       {!drafts && (
         <>
           <div className="toolbar">
@@ -218,6 +241,7 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
                             <span className="step-title">
                               <span className="tag">{i.kind}</span> {i.title}
                             </span>
+                            {i.waiting.length > 0 && <span className="waits">⧗ Still waiting for {i.waiting.join("; ")}</span>}
                             <span className="sub">
                               {i.contract} · <span className={late ? "text-danger" : ""}>{dueLabel(i.due)}</span>
                               {i.lastRemindedAt && ` · last reminded ${formatDate(i.lastRemindedAt.slice(0, 10))}`}
@@ -276,9 +300,12 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
                   <label className="check">
                     <input type="checkbox" checked={d.include} disabled={d.state === "sent" || d.state === "drafted"} onChange={(e) => patch(d.key, { include: e.target.checked })} />
                     <strong>{d.name}</strong>
-                    <span className="tag">
-                      {d.stepIds.length} step{d.stepIds.length === 1 ? "" : "s"}
-                    </span>
+                    {d.own && <span className="tag tag-own">Written by you</span>}
+                    {d.stepIds.length > 0 && (
+                      <span className="tag">
+                        {d.stepIds.length} step{d.stepIds.length === 1 ? "" : "s"}
+                      </span>
+                    )}
                   </label>
                   <span className={`email-state s-${d.state}`}>
                     {d.state === "sent" && (isDemo() ? "Sent (demo: nothing really sent)" : "Sent")}
@@ -361,5 +388,118 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
         </>
       )}
     </section>
+  );
+}
+
+/** A reminder you write yourself: pick the person and (optionally) their steps; the message starts from a short template. */
+function OwnReminder({
+  settings,
+  items,
+  onAdd,
+  onCancel,
+}: {
+  settings: Settings;
+  items: (ReminderItem & { contractId: string })[];
+  onAdd: (d: Pick<Draft, "name" | "to" | "subject" | "body" | "stepIds">) => void;
+  onCancel: () => void;
+}) {
+  const people = [...new Set([...settings.people.map((p) => p.name), ...items.map((i) => i.person)])].filter(Boolean).sort();
+  const [name, setName] = useState(people[0] ?? "");
+  const resolved = findPerson(settings.people, name)?.name ?? name;
+  const theirs = items.filter((i) => i.person === resolved);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [subject, setSubject] = useState("Quick reminder");
+  const [body, setBody] = useState("");
+  const [touched, setTouched] = useState(false);
+  const template = () => {
+    const list = items.filter((i) => picked.has(i.id));
+    return [
+      `Hi ${resolved.split(" ")[0] || "there"},`,
+      "",
+      list.length ? "A quick reminder about:" : "",
+      ...list.map((i, n) => `${n + 1}. ${i.contract}: ${i.title} (${dueLabel(i.due).toLowerCase()})`),
+      "",
+      "Thanks,",
+      [settings.myName, settings.myRole].filter(Boolean).join("\n"),
+    ]
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n");
+  };
+  const shown = touched ? body : template();
+  return (
+    <form
+      className="card own-checkin"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (resolved.trim()) onAdd({ name: resolved.trim(), to: findPerson(settings.people, resolved)?.email ?? "", subject, body: shown, stepIds: [...picked] });
+      }}
+    >
+      <h2>Your own reminder</h2>
+      <div className="field-row">
+        <label className="field">
+          <span>To</span>
+          <input
+            list="own-reminder-people"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setPicked(new Set());
+            }}
+          />
+          <datalist id="own-reminder-people">
+            {people.map((p) => (
+              <option key={p} value={p} />
+            ))}
+          </datalist>
+        </label>
+        <label className="field">
+          <span>Subject</span>
+          <input value={subject} onChange={(e) => setSubject(e.target.value)} />
+        </label>
+      </div>
+      {theirs.length > 0 && (
+        <div className="field">
+          <span>About which of their steps? (optional)</span>
+          <ul className="pick-actions">
+            {theirs.map((i) => (
+              <li key={i.id}>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={picked.has(i.id)}
+                    onChange={(e) => {
+                      const n = new Set(picked);
+                      if (e.target.checked) n.add(i.id);
+                      else n.delete(i.id);
+                      setPicked(n);
+                    }}
+                  />
+                  {i.contract}: {i.title} <span className="muted small">· {dueLabel(i.due)}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <label className="field">
+        <span>Message</span>
+        <textarea
+          rows={Math.min(14, Math.max(6, shown.split("\n").length + 1))}
+          value={shown}
+          onChange={(e) => {
+            setTouched(true);
+            setBody(e.target.value);
+          }}
+        />
+      </label>
+      <div className="row end">
+        <button type="button" className="btn quiet" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="btn primary" disabled={!resolved.trim() || !shown.trim()}>
+          Add to drafts
+        </button>
+      </div>
+    </form>
   );
 }

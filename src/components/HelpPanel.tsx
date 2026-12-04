@@ -107,6 +107,9 @@ export function HelpPanel({ goSettings }: { goSettings: () => void }) {
           Reminders cover open steps that have an owner. Claude (or a simple template) writes one email per person covering all their steps. You can edit each email, then copy it, open it in your mail
           app, save it as an Outlook draft, or send it from Outlook. Sending always asks you to confirm first. Each step remembers when its owner was last reminded.
         </p>
+        <p>
+          A step can <strong>wait for</strong> another step on the same contract or its parent (for example, a subk renewal waits for the task order renewal). Waiting steps are marked on the contract page and left unticked in Reminders, so you don't chase someone who can't act yet. Use <strong>Write my own reminder</strong> to add an email in your own words; it sits alongside the drafted ones.
+        </p>
       </div>
 
       <div className="card">

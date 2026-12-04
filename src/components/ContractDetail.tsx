@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { daysFromToday, dueLabel, formatDate } from "../lib/dates";
-import { children, elapsed, flagsFor, healthOf, money, pct, used, utilization } from "../lib/health";
+import { allSteps, children, elapsed, flagsFor, healthOf, money, pct, used, utilization, waitingFor } from "../lib/health";
 import { today, uid } from "../lib/storage";
 import { Contract, HEALTH_LABEL, KIND_LABEL, Payment, Settings, STAGE_LABEL, STAGES, Step, STEP_LABEL, StepKind } from "../lib/types";
 import { HEALTH_ICON } from "./Fishbowl";
@@ -173,8 +173,8 @@ export function ContractDetail({ c, all, settings, onChange, onEdit, onDelete, o
             </button>
           )}
         </div>
-        <StepList steps={c.steps} onChange={(steps) => save({ steps })} t={t} />
-        <AddStep settings={settings} onAdd={(s) => save({ steps: [...c.steps, s] })} />
+        <StepList c={c} all={all} onChange={(steps) => save({ steps })} t={t} />
+        <AddStep settings={settings} options={stepOptions(c, all)} onAdd={(s) => save({ steps: [...c.steps, s] })} />
       </section>
 
       <section className="card">
@@ -289,7 +289,30 @@ function ManualFlags({ flags, onChange }: { flags: string[]; onChange: (f: strin
   );
 }
 
-function StepList({ steps, onChange, t }: { steps: Step[]; onChange: (s: Step[]) => void; t: string }) {
+/** Steps a step on this contract may wait for: its own steps and those of the contract it sits under. */
+function stepOptions(c: Contract, all: Contract[]): { step: Step; contract: Contract }[] {
+  const parent = all.find((p) => p.id === c.parentId);
+  return [c, ...(parent ? [parent] : [])].flatMap((x) => x.steps.map((step) => ({ step, contract: x })));
+}
+
+function stepLoops(all: Contract[], stepId: string, depId: string): boolean {
+  if (stepId === depId) return true;
+  const index = allSteps(all);
+  const seen = new Set<string>();
+  const stack = [depId];
+  while (stack.length) {
+    const id = stack.pop()!;
+    if (id === stepId) return true;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    stack.push(...(index.get(id)?.step.dependsOn ?? []));
+  }
+  return false;
+}
+
+function StepList({ c, all, onChange, t }: { c: Contract; all: Contract[]; onChange: (s: Step[]) => void; t: string }) {
+  const steps = c.steps;
+  const index = allSteps(all);
   if (!steps.length) return <p className="muted small">No steps yet. Add who has to review, sign, renew or meet, and by when.</p>;
   const sorted = [...steps].sort((a, b) => Number(a.done) - Number(b.done) || (a.due ?? "9999").localeCompare(b.due ?? "9999"));
   const patch = (id: string, p: Partial<Step>) => onChange(steps.map((s) => (s.id === id ? { ...s, ...p } : s)));
@@ -310,13 +333,45 @@ function StepList({ steps, onChange, t }: { steps: Step[]; onChange: (s: Step[])
               <span className="step-title">
                 <span className="tag">{STEP_LABEL[s.kind]}</span> {s.title}
               </span>
+              {!s.done && waitingFor(s, all, index).length > 0 && (
+                <span className="waits">
+                  ⧗ Waits for{" "}
+                  {waitingFor(s, all, index)
+                    .map((w) => `${w.step.title}${w.contract.id !== c.id ? ` (${w.contract.number})` : ""}`)
+                    .join("; ")}
+                </span>
+              )}
               <span className="sub">
                 {s.owner || "No owner"} ·{" "}
                 <span className={late ? "text-danger" : ""}>{s.done ? `Done ${s.doneAt ? formatDate(s.doneAt.slice(0, 10)) : ""}` : dueLabel(s.due)}</span>
                 {s.lastRemindedAt && !s.done && ` · reminded ${formatDate(s.lastRemindedAt.slice(0, 10))}`}
               </span>
             </span>
-            <button className="icon-btn" aria-label={`Remove "${s.title}"`} title="Remove" onClick={() => onChange(steps.filter((x) => x.id !== s.id))}>
+            {!s.done && (
+              <select
+                className="waits-select"
+                aria-label={`What "${s.title}" waits for`}
+                value=""
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (!v) return;
+                  if (v === "__clear") patch(s.id, { dependsOn: [] });
+                  else patch(s.id, { dependsOn: [...(s.dependsOn ?? []), v] });
+                }}
+              >
+                <option value="">⧗ Waits for…</option>
+                {stepOptions(c, all)
+                  .filter((o) => o.step.id !== s.id && !(s.dependsOn ?? []).includes(o.step.id) && !stepLoops(all, s.id, o.step.id))
+                  .map((o) => (
+                    <option key={o.step.id} value={o.step.id}>
+                      {o.contract.id !== c.id ? `${o.contract.number}: ` : ""}
+                      {o.step.title}
+                    </option>
+                  ))}
+                {(s.dependsOn ?? []).length > 0 && <option value="__clear">Clear: doesn't wait for anything</option>}
+              </select>
+            )}
+            <button className="icon-btn" aria-label={`Remove "${s.title}"`} title="Remove" onClick={() => onChange(steps.filter((x) => x.id !== s.id).map((x) => (x.dependsOn?.includes(s.id) ? { ...x, dependsOn: x.dependsOn.filter((d) => d !== s.id) } : x)))}>
               ✕
             </button>
           </li>
@@ -326,7 +381,8 @@ function StepList({ steps, onChange, t }: { steps: Step[]; onChange: (s: Step[])
   );
 }
 
-function AddStep({ settings, onAdd }: { settings: Settings; onAdd: (s: Step) => void }) {
+function AddStep({ settings, options, onAdd }: { settings: Settings; options: { step: Step; contract: Contract }[]; onAdd: (s: Step) => void }) {
+  const [after, setAfter] = useState("");
   const [kind, setKind] = useState<StepKind>("review");
   const [title, setTitle] = useState("");
   const [owner, setOwner] = useState("");
@@ -337,9 +393,10 @@ function AddStep({ settings, onAdd }: { settings: Settings; onAdd: (s: Step) => 
       onSubmit={(e) => {
         e.preventDefault();
         if (!title.trim()) return;
-        onAdd({ id: uid(), kind, title: title.trim(), owner: owner.trim(), due: due || null, done: false, lastRemindedAt: null });
+        onAdd({ id: uid(), kind, title: title.trim(), owner: owner.trim(), due: due || null, done: false, lastRemindedAt: null, dependsOn: after ? [after] : [] });
         setTitle("");
         setDue("");
+        setAfter("");
       }}
     >
       <select aria-label="Step type" value={kind} onChange={(e) => setKind(e.target.value as StepKind)}>
@@ -352,6 +409,19 @@ function AddStep({ settings, onAdd }: { settings: Settings; onAdd: (s: Step) => 
       <input className="grow" aria-label="What needs doing" placeholder="What needs doing" value={title} onChange={(e) => setTitle(e.target.value)} />
       <input aria-label="Owner" list="people" placeholder={settings.people.length ? "Owner" : "Owner's name"} value={owner} onChange={(e) => setOwner(e.target.value)} />
       <input aria-label="Due date" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
+      {options.some((o) => !o.step.done) && (
+        <select aria-label="Waits for" value={after} onChange={(e) => setAfter(e.target.value)}>
+          <option value="">Can start now</option>
+          {options
+            .filter((o) => !o.step.done)
+            .map((o) => (
+              <option key={o.step.id} value={o.step.id}>
+                After: {o.contract.number ? `${o.contract.number}: ` : ""}
+                {o.step.title.length > 40 ? o.step.title.slice(0, 39) + "…" : o.step.title}
+              </option>
+            ))}
+        </select>
+      )}
       <button className="btn small" type="submit">
         Add step
       </button>

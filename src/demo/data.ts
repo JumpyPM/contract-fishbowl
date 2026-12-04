@@ -39,6 +39,8 @@ const step = (kind: Step["kind"], title: string, owner: string, due: number | nu
   doneAt: done ? d(due ?? 0) : null,
   lastRemindedAt: null,
 });
+/** Each step waits for the one before it. */
+const chain = (steps: Step[]): Step[] => steps.map((x, i) => (i ? { ...x, dependsOn: [steps[i - 1].id] } : x));
 const pay = (label: string, amount: number, due: number, paid: boolean, direction: Payment["direction"] = "receivable"): Payment => ({
   id: `pay${++n}`,
   label,
@@ -93,11 +95,11 @@ export function demoData(): AppData {
       id: "to-wetland", kind: "task_order", number: "TO-03", title: "Wetland restoration design",
       counterparty: "Department of Coastal Resilience", pricing: "FFP", parentId: "iqc-coast", stage: "renewal",
       popStart: d(-355), popEnd: d(24), ceiling: 12_000_000, obligated: 9_800_000, spent: 8_900_000,
-      steps: [
+      steps: chain([
         step("review", "Review the option year 1 pricing", "Priya Nair", 2),
         step("renew", "Get option year 1 exercised by the client", "Jordan Reyes", 11),
         step("sign", "Sign the option modification once received", "Hannah Brooks", 20),
-      ],
+      ]),
       payments: [pay("Milestone 3", 1_800_000, -30, true), pay("Milestone 4", 1_500_000, 26, false)],
       notes: "Option year 1 is worth $3.4M. The client needs 10 working days to process an option exercise.",
     }),
@@ -105,10 +107,10 @@ export function demoData(): AppData {
       id: "to-warning", kind: "task_order", number: "TO-04", title: "Early warning systems feasibility study",
       counterparty: "Department of Coastal Resilience", pricing: "FFP", parentId: "iqc-coast", stage: "negotiation",
       popStart: d(30), popEnd: d(395), ceiling: 6_800_000, obligated: 0, spent: 0,
-      steps: [
+      steps: chain([
         step("review", "Review the client's comments on our technical approach", "Priya Nair", 4),
         step("meeting", "Set the negotiation call with the contracting officer", "Jordan Reyes", 7),
-      ],
+      ]),
     }),
 
     // ---- IQC 2: transit technology ----
@@ -130,10 +132,10 @@ export function demoData(): AppData {
       id: "to-data", kind: "task_order", number: "TO-0002", title: "Ridership data analytics",
       counterparty: "Metro Transit Authority", pricing: "Labor hour", parentId: "iqc-transit", stage: "compliance_review",
       popStart: d(18), popEnd: d(748), ceiling: 7_500_000, obligated: 0, spent: 0,
-      steps: [
+      steps: chain([
         step("review", "Complete the data privacy and security compliance review", "Marcus Chen", 3),
         step("review", "Legal review of the data use terms", "Sam Okoro", 6),
-      ],
+      ]),
     }),
     c({
       id: "to-cyber", kind: "task_order", number: "TO-0003", title: "Cybersecurity assessment",
@@ -212,6 +214,10 @@ export function demoData(): AppData {
       payments: [pay("DBA-07", 28_000, -20, true, "payable")],
     }),
   ];
+  // The subcontract's option can only be issued once the client has exercised the prime's option.
+  const primeRenew = contracts.find((x) => x.id === "to-wetland")!.steps.find((x) => x.kind === "renew")!;
+  const sub = contracts.find((x) => x.id === "sub-marsh")!;
+  sub.steps = sub.steps.map((x) => (x.kind === "renew" ? { ...x, dependsOn: [primeRenew.id] } : x));
   return { contracts };
 }
 
