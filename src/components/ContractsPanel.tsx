@@ -25,7 +25,8 @@ const HEALTH_RANK: Record<Health, number> = { at_risk: 0, watch: 1, healthy: 2 }
 export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelete, goSettings, goReminders }: Props) {
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<Kind | "all">("all");
-  const [stage, setStage] = useState<Stage | "all" | "open">("open");
+  const [stage, setStage] = useState<Stage | "all" | "open">("all");
+  const [closedOpen, setClosedOpen] = useState(true);
   const [health, setHealth] = useState<Health | "all">("all");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
@@ -108,17 +109,22 @@ export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelet
   const byParent = new Map<string, Contract[]>();
   for (const c of all) if (c.parentId) byParent.set(c.parentId, [...(byParent.get(c.parentId) ?? []), c]);
   const ids = new Set(all.map((c) => c.id));
+  const byId = new Map(all.map((c) => [c.id, c]));
+  // With "All stages", closed records move to their own section at the bottom.
+  const splitClosed = stage === "all";
+  const inMain = (c: Contract) => matches(c) && (!splitClosed || c.stage !== "closed");
+  const closedRows = splitClosed ? all.filter((c) => c.stage === "closed" && matches(c)).sort((a, b) => a.number.localeCompare(b.number)) : [];
   const rows: { c: Contract; depth: number; hasKids: boolean }[] = [];
-  if (filtering) all.filter(matches).sort(sortFn).forEach((c) => rows.push({ c, depth: 0, hasKids: false }));
+  if (filtering) all.filter(inMain).sort(sortFn).forEach((c) => rows.push({ c, depth: 0, hasKids: false }));
   else {
     const walk = (c: Contract, depth: number) => {
-      const kids = (byParent.get(c.id) ?? []).filter(matches).sort((a, b) => (a.kind === b.kind ? sortFn(a, b) : a.kind === "task_order" ? -1 : 1));
+      const kids = (byParent.get(c.id) ?? []).filter(inMain).sort((a, b) => (a.kind === b.kind ? sortFn(a, b) : a.kind === "task_order" ? -1 : 1));
       rows.push({ c, depth, hasKids: kids.length > 0 });
       if (!collapsed.has(c.id)) kids.forEach((k) => walk(k, depth + 1));
     };
     all
-      .filter((c) => !c.parentId || !ids.has(c.parentId))
-      .filter(matches)
+      .filter((c) => !c.parentId || !ids.has(c.parentId) || (splitClosed && byId.get(c.parentId)?.stage === "closed"))
+      .filter(inMain)
       .sort(sortFn)
       .forEach((c) => walk(c, 0));
   }
@@ -130,6 +136,55 @@ export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelet
       else n.add(id);
       return n;
     });
+
+  const renderRow = ({ c, depth, hasKids, under }: { c: Contract; depth: number; hasKids: boolean; under?: string }) => {
+            const h = rated.get(c.id)!;
+            const u = utilization(c, all);
+            const el = c.kind === "iqc" ? null : elapsed(c);
+            return (
+              <div key={c.id} className={`crow depth-${Math.min(depth, 2)}`} role="row">
+                <span role="cell" className="ccell-main" style={{ paddingLeft: depth * 22 }}>
+                  {hasKids ? (
+                    <button className="chevron-btn" aria-expanded={!collapsed.has(c.id)} aria-label={`${collapsed.has(c.id) ? "Show" : "Hide"} what's under ${c.number}`} onClick={() => toggle(c.id)}>
+                      {collapsed.has(c.id) ? "▸" : "▾"}
+                    </button>
+                  ) : (
+                    <span className="chevron-space" />
+                  )}
+                  <button className="crow-link" onClick={() => setView({ mode: "detail", id: c.id })}>
+                    <span className="crow-title">
+                      <span className="tag">{KIND_LABEL[c.kind]}</span> <strong>{c.number || "—"}</strong> {c.title}
+                    </span>
+                    <span className="sub">
+                      {c.counterparty} · {c.pricing}
+                      {under && ` · under ${under}`}
+                    </span>
+                  </button>
+                </span>
+                <span role="cell">{STAGE_LABEL[c.stage]}</span>
+                <span role="cell" className="muted">
+                  {shortDate(c.popEnd)}
+                </span>
+                <span role="cell" className="num">
+                  {money(c.ceiling, settings.currency, true)}
+                </span>
+                <span role="cell">
+                  <span className="ubar" title={el != null ? `${pct(u)} used, ${pct(el)} of the period elapsed` : `${pct(u)} ${c.kind === "iqc" ? "ordered" : "used"}`}>
+                    <span className="ubar-track">
+                      <span className={`ubar-fill ${u >= 1 ? "over" : ""}`} style={{ width: `${Math.min(100, u * 100)}%` }} />
+                      {el != null && <span className="ubar-time" style={{ left: `${el * 100}%` }} aria-hidden />}
+                    </span>
+                    <span className="ubar-val">{pct(u)}</span>
+                  </span>
+                </span>
+                <span role="cell">
+                  <span className={`health-pill h-${h}`}>
+                    <span aria-hidden>{HEALTH_ICON[h]}</span> {HEALTH_LABEL[h]}
+                  </span>
+                </span>
+              </div>
+            );
+  };
 
   return (
     <section className="page wide">
@@ -160,8 +215,8 @@ export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelet
             ))}
           </select>
           <select aria-label="Stage" value={stage} onChange={(e) => setStage(e.target.value as Stage | "all" | "open")}>
-            <option value="open">Not closed</option>
             <option value="all">All stages</option>
+            <option value="open">Hide closed</option>
             {STAGES.map((s) => (
               <option key={s} value={s}>
                 {STAGE_LABEL[s]}
@@ -187,7 +242,7 @@ export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelet
             Start with <strong>+ Add contract</strong>, or paste a contract's text with <strong>Add from document</strong>. Add an IQC first, then its task orders.
           </p>
         </div>
-      ) : rows.length === 0 ? (
+      ) : rows.length === 0 && closedRows.length === 0 ? (
         <p className="muted">Nothing matches these filters.</p>
       ) : (
         <div className="ctable" role="table" aria-label="Contracts">
@@ -201,53 +256,18 @@ export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelet
             <span role="columnheader">Utilization</span>
             <span role="columnheader">Health</span>
           </div>
-          {rows.map(({ c, depth, hasKids }) => {
-            const h = rated.get(c.id)!;
-            const u = utilization(c, all);
-            const el = c.kind === "iqc" ? null : elapsed(c);
-            return (
-              <div key={c.id} className={`crow depth-${Math.min(depth, 2)}`} role="row">
-                <span role="cell" className="ccell-main" style={{ paddingLeft: depth * 22 }}>
-                  {hasKids ? (
-                    <button className="chevron-btn" aria-expanded={!collapsed.has(c.id)} aria-label={`${collapsed.has(c.id) ? "Show" : "Hide"} what's under ${c.number}`} onClick={() => toggle(c.id)}>
-                      {collapsed.has(c.id) ? "▸" : "▾"}
-                    </button>
-                  ) : (
-                    <span className="chevron-space" />
-                  )}
-                  <button className="crow-link" onClick={() => setView({ mode: "detail", id: c.id })}>
-                    <span className="crow-title">
-                      <span className="tag">{KIND_LABEL[c.kind]}</span> <strong>{c.number || "—"}</strong> {c.title}
-                    </span>
-                    <span className="sub">
-                      {c.counterparty} · {c.pricing}
-                    </span>
-                  </button>
-                </span>
-                <span role="cell">{STAGE_LABEL[c.stage]}</span>
-                <span role="cell" className="muted">
-                  {shortDate(c.popEnd)}
-                </span>
-                <span role="cell" className="num">
-                  {money(c.ceiling, settings.currency, true)}
-                </span>
-                <span role="cell">
-                  <span className="ubar" title={el != null ? `${pct(u)} used, ${pct(el)} of the period elapsed` : `${pct(u)} ${c.kind === "iqc" ? "ordered" : "used"}`}>
-                    <span className="ubar-track">
-                      <span className={`ubar-fill ${u >= 1 ? "over" : ""}`} style={{ width: `${Math.min(100, u * 100)}%` }} />
-                      {el != null && <span className="ubar-time" style={{ left: `${el * 100}%` }} aria-hidden />}
-                    </span>
-                    <span className="ubar-val">{pct(u)}</span>
-                  </span>
-                </span>
-                <span role="cell">
-                  <span className={`health-pill h-${h}`}>
-                    <span aria-hidden>{HEALTH_ICON[h]}</span> {HEALTH_LABEL[h]}
-                  </span>
-                </span>
-              </div>
-            );
-          })}
+          {rows.map(renderRow)}
+          {closedRows.length > 0 && (
+            <div className="crow csection" role="row">
+              <span role="cell">
+                <button className="chevron-btn" aria-expanded={closedOpen} onClick={() => setClosedOpen((o) => !o)}>
+                  {closedOpen ? "▾" : "▸"}
+                </button>{" "}
+                <strong>Closed</strong> <span className="muted">· {closedRows.length}</span>
+              </span>
+            </div>
+          )}
+          {closedOpen && closedRows.map((c) => renderRow({ c, depth: 0, hasKids: false, under: c.parentId ? byId.get(c.parentId)?.number : undefined }))}
         </div>
       )}
       {rows.length > 0 && <p className="muted small table-note">The bar shows how much of the ceiling is used (for IQCs, ordered through task orders). The thin mark shows how much of the period of performance has passed.</p>}

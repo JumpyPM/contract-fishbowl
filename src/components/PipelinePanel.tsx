@@ -14,11 +14,10 @@ interface Props {
 
 export function PipelinePanel({ all, settings, onMove, onOpen }: Props) {
   const [kind, setKind] = useState<Kind | "all">("all");
-  const [showClosed, setShowClosed] = useState(false);
   const [dragOver, setDragOver] = useState<Stage | null>(null);
   const t = today();
   const rated = useMemo(() => new Map(all.map((c) => [c.id, flagsFor(c, all, settings)])), [all, settings]);
-  const stages = STAGES.filter((s) => showClosed || s !== "closed");
+  const stages = STAGES;
   const list = all.filter((c) => kind === "all" || c.kind === kind);
 
   return (
@@ -37,9 +36,6 @@ export function PipelinePanel({ all, settings, onMove, onOpen }: Props) {
               </option>
             ))}
           </select>
-          <label className="check small">
-            <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} /> Show closed
-          </label>
         </div>
       </header>
 

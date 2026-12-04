@@ -20,7 +20,7 @@ export function HelpPanel({ goSettings }: { goSettings: () => void }) {
           </li>
           <li>On each contract's page, add steps (who has to review, sign, renew or meet, and by when) and payments.</li>
           <li>
-            Watch the <strong>Fishbowl</strong>, move contracts along in <strong>Pipeline</strong>, and nudge people from <strong>Reminders</strong>.
+            Watch the <strong>Fishbowl</strong>, move contracts along in <strong>Pipeline</strong>, and nudge people from <strong>Reminders</strong>. Not a fish person? The 🐟 🐹 🦎 buttons above the bowl swap it for a hamster cage or a lizard terrarium; size, colour and badges mean the same. Closed contracts stay in the <strong>Closed</strong> column of Pipeline and in a <strong>Closed</strong> section at the bottom of Contracts.
           </li>
         </ol>
       </div>

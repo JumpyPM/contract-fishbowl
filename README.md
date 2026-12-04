@@ -26,6 +26,8 @@ portfolio (no sign-up, no API key), or **Start with my own data**.
 - **AI helpers (optional, your own Claude API key):** paste a contract or modification and Claude fills in
   the record, deadlines, payments, subks and unusual terms for you to review; Claude drafts the reminder
   emails; and Claude writes a portfolio briefing.
+- **Pick your pets:** fish in a bowl, hamsters in a cage, or lizards in a terrarium. Same meaning, different animals.
+- Closed contracts stay visible in the Closed column of the pipeline and a Closed section of the contracts list.
 - CSV export, JSON backup and restore, light and dark themes, reduced-motion support.
 
 ## Privacy

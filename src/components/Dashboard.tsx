@@ -4,6 +4,7 @@ import { flagsFor, healthOf, money } from "../lib/health";
 import { snapshot } from "../lib/portfolio";
 import { today } from "../lib/storage";
 import { Contract, Health, HEALTH_LABEL, Kind, KIND_LABEL, Settings, STAGE_LABEL } from "../lib/types";
+import { HABITATS, habitatInfo, useHabitat } from "../lib/habitat";
 import { Fishbowl, HEALTH_ICON } from "./Fishbowl";
 
 interface Props {
@@ -27,6 +28,8 @@ export function Dashboard({ all, settings, onOpen, goSettings, goReminders }: Pr
       localStorage.setItem("fishbowl:paused", n ? "1" : "0");
       return n;
     });
+  const [habitat, setHabitat] = useHabitat();
+  const pets = habitatInfo(habitat);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
@@ -120,13 +123,20 @@ export function Dashboard({ all, settings, onOpen, goSettings, goReminders }: Pr
           <label className="check small">
             <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} /> Closed
           </label>
+          <div className="segmented habitat-pick" role="radiogroup" aria-label="Animals">
+            {HABITATS.map((h) => (
+              <button key={h.id} role="radio" aria-checked={habitat === h.id} aria-label={h.label} title={`${h.label} (${h.home})`} className={habitat === h.id ? "on" : ""} onClick={() => setHabitat(h.id)}>
+                {h.emoji}
+              </button>
+            ))}
+          </div>
           <button className="btn quiet small" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
-            {paused ? "▶ Swim" : "❚❚ Pause"}
+            {paused ? `▶ ${pets.verb}` : "❚❚ Pause"}
           </button>
         </div>
       </div>
 
-      <Fishbowl contracts={visible} all={all} settings={settings} paused={paused} onOpen={onOpen} />
+      <Fishbowl contracts={visible} all={all} settings={settings} paused={paused} habitat={habitat} onOpen={onOpen} />
 
       <div className="legend" aria-label="Legend">
         <span>
@@ -153,7 +163,7 @@ export function Dashboard({ all, settings, onOpen, goSettings, goReminders }: Pr
           </svg>
           Dashed outline = subcontract
         </span>
-        <span className="muted">Task orders swim near their IQC; subcontracts near what they support.</span>
+        <span className="muted">Task orders {pets.near} their IQC; subcontracts near what they support.</span>
       </div>
 
       <div className="two-col dash-cols">

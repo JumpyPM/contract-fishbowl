@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { demoData, demoSettings } from "../demo/data";
+import { HABITATS, habitatInfo, useHabitat } from "../lib/habitat";
 import { DEFAULT_SETTINGS, Settings } from "../lib/types";
 import { Fishbowl } from "./Fishbowl";
 import { Icon } from "./Icons";
@@ -31,6 +32,7 @@ const FEATURES = [
 export function Landing({ hasOwnData, onDemo, onOwn }: Props) {
   const [tour, setTour] = useState(0);
   const [auto, setAuto] = useState(true);
+  const [habitat, setHabitat] = useHabitat();
   useEffect(() => {
     if (!auto) return;
     const t = setInterval(() => setTour((i) => (i + 1) % TOUR.length), 5000);
@@ -93,9 +95,9 @@ export function Landing({ hasOwnData, onDemo, onOwn }: Props) {
               <i />
               <i />
               <i />
-              <span>contract fishbowl · live demo</span>
+              <span>contract {habitatInfo(habitat).home} · live demo</span>
             </div>
-            <Fishbowl contracts={sample} all={sample} settings={sampleSettings} paused={false} onOpen={onDemo} />
+            <Fishbowl contracts={sample} all={sample} settings={sampleSettings} paused={false} habitat={habitat} onOpen={onDemo} />
           </div>
           <div className="float-card fc-1" aria-hidden>
             <span className="fc-icon bad">!!</span>
@@ -122,7 +124,15 @@ export function Landing({ hasOwnData, onDemo, onOwn }: Props) {
               <small>Sent only after you confirm</small>
             </span>
           </div>
-          <p className="hero-hint">Hover a fish. Click one to open the demo.</p>
+          <p className="hero-hint">Hover one. Click it to open the demo.</p>
+          <div className="hero-pets" role="radiogroup" aria-label="Animals">
+            <span className="muted">Not a fish person?</span>
+            {HABITATS.map((h) => (
+              <button key={h.id} role="radio" aria-checked={habitat === h.id} className={habitat === h.id ? "on" : ""} onClick={() => setHabitat(h.id)}>
+                {h.emoji} {h.label}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -688,7 +688,7 @@ button.brand { background: none; border: 0; padding: 0; cursor: pointer; color: 
 .review-list input[type="date"] { width: 150px; }
 
 /* Pipeline board */
-.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(185px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 12px; }
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 12px; }
 .board-col { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; min-height: 240px; display: flex; flex-direction: column; gap: 8px; }
 .board-col.drag-over { border-color: var(--accent); background: var(--accent-soft); }
 .board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
@@ -806,4 +806,80 @@ button.brand { background: none; border: 0; padding: 0; cursor: pointer; color: 
 }
 .hero-bowl .bowl { border: 0; border-radius: 0; }
 .hero-hint { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 26px; }
-.hero-visual .fc-3 { bottom: 34px; }
+.hero-visual .fc-3 { bottom: 96px; }
+
+/* ---------- Habitats: hamster cage and lizard terrarium ---------- */
+:root {
+  --cage-top: #fbf4e8; --cage-bottom: #f2e3c8; --bedding: #ecd3a2; --bedding-dot: #d9b77d; --wood: #c99460; --wood-dark: #7a5230; --bar: #8f877a;
+  --terra-top: #f7ecd6; --terra-bottom: #efd9ae; --terra-sand: #e6c68c; --pebble: #c9a66b; --rock: #b3ab9f; --rock-top: #c9c2b7; --lamp: #ffd36b; --branch: #9a6a3e;
+}
+:root[data-theme="dark"] {
+  --cage-top: #26211a; --cage-bottom: #1d1913; --bedding: #3a3024; --bedding-dot: #4d3f2d; --wood: #6b4b2c; --wood-dark: #2e2014; --bar: #6a655c;
+  --terra-top: #2a2318; --terra-bottom: #1f1a12; --terra-sand: #3b3122; --pebble: #4d402b; --rock: #4b4844; --rock-top: #59554f; --lamp: #ffb84d; --branch: #5c3f24;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --cage-top: #26211a; --cage-bottom: #1d1913; --bedding: #3a3024; --bedding-dot: #4d3f2d; --wood: #6b4b2c; --wood-dark: #2e2014; --bar: #6a655c;
+    --terra-top: #2a2318; --terra-bottom: #1f1a12; --terra-sand: #3b3122; --pebble: #4d402b; --rock: #4b4844; --rock-top: #59554f; --lamp: #ffb84d; --branch: #5c3f24;
+  }
+}
+.bowl.scene-hamster, .bowl.scene-lizard { box-shadow: inset 0 0 40px rgba(80, 50, 10, 0.1); }
+.cage-top { stop-color: var(--cage-top); }
+.cage-bottom { stop-color: var(--cage-bottom); }
+.bedding { fill: var(--bedding); }
+.bedding-specks ellipse { fill: var(--bedding-dot); opacity: 0.7; }
+.wood { fill: var(--wood); }
+.wood-dark { fill: var(--wood-dark); }
+.bottle-glass { fill: #ffffff; fill-opacity: 0.45; stroke: var(--bar); stroke-width: 2; }
+.bottle-water { fill: #8ec5ea; fill-opacity: 0.55; }
+.bottle-spout { stroke: var(--bar); stroke-width: 5; stroke-linecap: round; }
+.wheel-rim { fill: none; stroke: var(--bar); stroke-width: 7; }
+.wheel-spokes line { stroke: var(--bar); stroke-width: 2.5; opacity: 0.7; }
+.wheel-spokes { transform-box: view-box; transform-origin: 900px 170px; animation: wheel-spin 6s linear infinite; }
+.wheel-hub { fill: var(--bar); }
+.wheel-stand { fill: none; stroke: var(--bar); stroke-width: 6; stroke-linejoin: round; }
+.food-bowl { fill: var(--accent); opacity: 0.55; }
+.seeds ellipse { fill: var(--wood-dark); opacity: 0.75; }
+.cage-bars line { stroke: var(--bar); stroke-width: 2.5; opacity: 0.28; }
+.cage-rail { fill: var(--bar); opacity: 0.5; }
+.cage-bars, .glass { pointer-events: none; }
+@keyframes wheel-spin { to { transform: rotate(360deg); } }
+
+.terra-top { stop-color: var(--terra-top); }
+.terra-bottom { stop-color: var(--terra-bottom); }
+.terra-sand { fill: var(--terra-sand); }
+.pebbles circle { fill: var(--pebble); opacity: 0.7; }
+.rock { fill: var(--rock); }
+.rock-top { fill: var(--rock-top); }
+.plant rect, .plant ellipse { fill: var(--ok); opacity: 0.45; }
+.branch { fill: none; stroke: var(--branch); stroke-width: 14; stroke-linecap: round; opacity: 0.8; }
+.lamp { fill: var(--bar); }
+.lamp-in { stop-color: var(--lamp); stop-opacity: 0.55; }
+.lamp-out { stop-color: var(--lamp); stop-opacity: 0; }
+.lamp-glow { animation: lamp-glow 5s ease-in-out infinite alternate; }
+@keyframes lamp-glow { from { opacity: 0.7; } to { opacity: 1; } }
+.glass path { fill: #ffffff; opacity: 0.12; }
+.glass-rail { fill: var(--bar); opacity: 0.45; }
+.is-paused .wheel-spokes, .is-paused .lamp-glow { animation-play-state: paused; }
+
+/* Animal details (colour still comes from health) */
+.critter-belly { fill: #ffffff; fill-opacity: 0.55; }
+.critter-blush { fill: #ff8fa3; fill-opacity: 0.6; }
+.critter-nose { fill: #e0607e; }
+.critter-eye { fill: #1f2328; }
+.critter-shine { fill: #ffffff; }
+.critter-line { fill: none; stroke: #1f2328; stroke-opacity: 0.45; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.critter-spots circle { fill: #ffffff; fill-opacity: 0.4; }
+.scene-hamster .fish-label { stroke: var(--bedding); }
+.scene-lizard .fish-label { stroke: var(--terra-sand); }
+.scene-hamster .fish-body, .scene-lizard .fish-body { fill-opacity: 0.92; }
+.fish.k-subcontract .fish-body { fill-opacity: 0.3; }
+@media (prefers-reduced-motion: reduce) {
+  .wheel-spokes, .lamp-glow { animation: none; }
+}
+.habitat-pick button { font-size: 1rem; line-height: 1; padding: 4px 8px; }
+.hero-pets { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 22px; }
+.hero-pets .muted { font-size: 0.8rem; margin-right: 4px; }
+.hero-pets button { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 0.82rem; cursor: pointer; }
+.hero-pets button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.crow.csection { display: block; background: var(--bg); font-size: 0.85rem; }
