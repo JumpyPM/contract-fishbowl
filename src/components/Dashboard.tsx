@@ -20,7 +20,13 @@ export function Dashboard({ all, settings, onOpen, goSettings, goReminders }: Pr
   const [kind, setKind] = useState<KindFilter>("all");
   const [healthFilter, setHealthFilter] = useState<Health | "all">("all");
   const [showClosed, setShowClosed] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPausedState] = useState(() => localStorage.getItem("fishbowl:paused") === "1");
+  const setPaused = (f: (p: boolean) => boolean) =>
+    setPausedState((p) => {
+      const n = f(p);
+      localStorage.setItem("fishbowl:paused", n ? "1" : "0");
+      return n;
+    });
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");

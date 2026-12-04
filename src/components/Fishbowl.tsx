@@ -41,8 +41,10 @@ export function Fishbowl({ contracts, all, settings, paused, onOpen }: Props) {
   const [hover, setHover] = useState<string | null>(null);
   const hoverRef = useRef<string | null>(null);
   hoverRef.current = hover;
-  const pausedRef = useRef(paused || reduceMotion);
-  pausedRef.current = paused || reduceMotion;
+  // Fish always swim unless paused. If the computer asks websites to reduce motion, they swim at half speed.
+  const pace = reduceMotion ? 0.5 : 1;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   const maxCeiling = Math.max(1, ...all.map((c) => c.ceiling));
   const fish = useMemo(
@@ -83,7 +85,7 @@ export function Fishbowl({ contracts, all, settings, paused, onOpen }: Props) {
       if (sim.current.has(f.c.id)) return;
       const s = hash(f.c.id);
       const x = home.get(f.c.id) ?? ((i + 0.5) / tops.length) * W;
-      const y = reduceMotion ? 100 + (i % 3) * 120 : 80 + hash(f.c.id + "y") * (H - SAND - 160);
+      const y = 80 + hash(f.c.id + "y") * (H - SAND - 160);
       sim.current.set(f.c.id, { x, y, vx: (s - 0.5) * 0.8, vy: 0, phase: s * 6, dir: s > 0.5 ? 1 : -1, seed: s });
     });
     // Children (possibly several levels: IQC → task order → subcontract)
@@ -114,7 +116,7 @@ export function Fishbowl({ contracts, all, settings, paused, onOpen }: Props) {
     const ids = () => fish.map((f) => f.c.id);
 
     const step = (now: number) => {
-      const dt = Math.min(3, (now - last) / 16.7); // in 60 fps frames
+      const dt = (Math.min(3, (now - last) / 16.7) * pace); // in 60 fps frames
       last = now;
       const list = ids();
       for (const id of list) {
@@ -185,7 +187,7 @@ export function Fishbowl({ contracts, all, settings, paused, onOpen }: Props) {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [fish, radius, parentOf, home]);
+  }, [fish, radius, parentOf, home, pace]);
 
   const hovered = fish.find((f) => f.c.id === hover);
   const hp = hover ? sim.current.get(hover) : undefined;
@@ -212,7 +214,7 @@ export function Fishbowl({ contracts, all, settings, paused, onOpen }: Props) {
           <path d={`M930 ${H - SAND + 2} C 910 ${H - 110} 960 ${H - 150} 936 ${H - 200}`} />
           <path d={`M470 ${H - SAND + 2} C 455 ${H - 90} 490 ${H - 110} 474 ${H - 140}`} />
         </g>
-        {!reduceMotion && (
+        {!paused && (
           <g className="bubbles" aria-hidden>
             {[140, 330, 610, 790, 905].map((x, i) => (
               <circle key={x} cx={x} cy={H - SAND} r={3 + (i % 3)} style={{ animationDelay: `${i * 1.3}s`, animationDuration: `${6 + i}s` }} />
