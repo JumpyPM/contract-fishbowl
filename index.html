@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Track contracts, IQCs, task orders and subcontracts: ceilings, utilization, PoP, stages, health flags and reminders." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script>
+      // Apply the saved theme before the page paints, to avoid a flash of the wrong colours.
+      try {
+        document.documentElement.dataset.theme =
+          JSON.parse(localStorage.getItem("fishbowl:settings:v1") || "{}").theme || "system";
+      } catch (e) {
+        document.documentElement.dataset.theme = "system";
+      }
+    </script>
+    <title>Contract Fishbowl</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
