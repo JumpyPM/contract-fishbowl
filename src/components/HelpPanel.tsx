@@ -16,7 +16,7 @@ export function HelpPanel({ goSettings }: { goSettings: () => void }) {
             , add your name and the people who own contract steps, with their emails. An Anthropic API key is optional; it turns on the AI helpers.
           </li>
           <li>
-            On <strong>Contracts</strong>, add your IQCs first, then their task orders, then standalone contracts and subcontracts. Or paste a contract's text with <strong>Add from document</strong>.
+            On <strong>Contracts</strong>, add your IQCs first, then their task orders, then standalone contracts and subcontracts. Have a lot already? Use <strong>Import spreadsheet</strong> (Excel, CSV or Smartsheet). Or paste a contract's text with <strong>Add from document</strong>.
           </li>
           <li>On each contract's page, add steps (who has to review, sign, renew or meet, and by when) and payments.</li>
           <li>
@@ -99,6 +99,29 @@ export function HelpPanel({ goSettings }: { goSettings: () => void }) {
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div className="card">
+        <h2>Importing many contracts at once</h2>
+        <ol className="steps">
+          <li>
+            Go to <strong>Contracts → Import spreadsheet</strong>. Drop in an Excel (.xlsx) or CSV file, or paste rows copied from Excel, Google Sheets or Smartsheet. Starting from scratch? Download the{" "}
+            <a href="./templates/contract-import-template.xlsx" download>
+              Excel template
+            </a>
+            .
+          </li>
+          <li>Check which field each column holds. Your own column names are fine; the import guesses, and remembers your choices for next time.</li>
+          <li>Review the rows: what's new, what updates an existing contract, and any warnings (a date it can't read, a parent it can't find). Nothing is saved until you click Import.</li>
+        </ol>
+        <p>
+          Rows are matched to existing contracts by <strong>contract number</strong>, so you can re-import an updated sheet without making copies. Only the columns you import are changed; steps, payments and notes added in the app are kept. To keep
+          task orders under their IQC, include a <strong>Parent number</strong> column.
+        </p>
+        <p>
+          <strong>From Smartsheet:</strong> File → Export → Export to Microsoft Excel, then import that file. Smartsheet doesn't let web pages connect to it directly, and Contract Fishbowl has no server, so there's no live link; re-import the export whenever you want to refresh.
+        </p>
+        <p className="muted small">With more than 80 contracts, the bowl shows the 80 that most need attention. The filters and the Contracts tab show the rest.</p>
       </div>
 
       <div className="card">

@@ -1,0 +1,6 @@
+Contract number,Title,Type,Parent number,Client / subcontractor,Pricing,Stage,PoP start,PoP end,Ceiling,Obligated,Spent,Contract manager,Notes
+IDIQ-25-0100,Regional water systems support,IQC,,State Water Board,T&M,Execution,2025-01-01,2029-12-31,25000000,0,0,,Example row: replace or delete
+TO-0101,Treatment plant assessment,Task order,IDIQ-25-0100,State Water Board,FFP,Execution,2025-03-01,2026-08-31,1800000,1800000,950000,,
+TO-0102,Pipeline inspection program,Task order,IDIQ-25-0100,State Water Board,T&M,Negotiation,2026-02-01,2027-01-31,2400000,0,0,,
+SUB-0101-A,Drone survey services,Subcontract,TO-0101,Skyline Survey Co.,FFP,Execution,2025-04-01,2026-06-30,220000,220000,140000,,
+CT-25-0300,IT help desk,Contract,,Lakeside County,Labor hour,Renewal / option,2025-07-01,2026-06-30,650000,650000,480000,,Option year 1 decision due

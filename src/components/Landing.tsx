@@ -26,7 +26,7 @@ const FEATURES = [
   { icon: Icon.spark, title: "Health that updates itself", text: "Flags from late payments, renewal deadlines, PoP ending, spending ahead of time, ceilings nearly used and overdue steps." },
   { icon: Icon.board, title: "Every stage on one board", text: "Negotiation, compliance review, signature, execution, renewal, closeout. Move contracts along as they progress." },
   { icon: Icon.send, title: "Reminders that unblock", text: "Steps have owners and dates, and can wait for each other. Nudge the right person, by email, after you confirm." },
-  { icon: Icon.doc, title: "Paste a contract, get a record", text: "Claude reads the document so you don't retype it, and lists the terms worth a second look." },
+  { icon: Icon.doc, title: "Bring in what you already have", text: "Import hundreds of contracts from Excel, CSV or Smartsheet in one go, or paste a single award and let Claude fill in the record." },
 ];
 
 export function Landing({ hasOwnData, onDemo, onOwn }: Props) {

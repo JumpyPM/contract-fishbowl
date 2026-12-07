@@ -23,6 +23,11 @@ portfolio (no sign-up, no API key), or **Start with my own data**.
   Outlook draft, or send it from Outlook **after confirming**. A step can wait for another step (on the
   same contract or its parent); waiting steps are left out of reminders by default. You can also write
   your own reminder.
+- **Spreadsheet import:** bring in hundreds of contracts from Excel (.xlsx), CSV or rows pasted from Excel,
+  Google Sheets or Smartsheet. Any column names: the import guesses which column is which, remembers your choices,
+  flags unreadable dates, amounts and missing parents, and matches existing contracts by number so re-importing
+  updates rather than duplicates. Templates are in [`public/templates`](public/templates). For Smartsheet, export the
+  sheet to Excel and import that file (Smartsheet's API can't be called from a browser-only app).
 - **AI helpers (optional, your own Claude API key):** paste a contract or modification and Claude fills in
   the record, deadlines, payments, subks and unusual terms for you to review; Claude drafts the reminder
   emails; and Claude writes a portfolio briefing.

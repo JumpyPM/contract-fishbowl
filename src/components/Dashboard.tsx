@@ -16,6 +16,7 @@ interface Props {
 }
 
 type KindFilter = "all" | Kind;
+const BOWL_LIMIT = 80;
 
 export function Dashboard({ all, settings, onOpen, goSettings, goReminders }: Props) {
   const [kind, setKind] = useState<KindFilter>("all");
@@ -41,11 +42,19 @@ export function Dashboard({ all, settings, onOpen, goSettings, goReminders }: Pr
     () => all.map((c) => ({ c, flags: flagsFor(c, all, settings) })).map((x) => ({ ...x, health: healthOf(x.flags) })),
     [all, settings],
   );
-  const visible = rated
+  const matching = rated
     .filter((x) => showClosed || x.c.stage !== "closed")
     .filter((x) => kind === "all" || x.c.kind === kind)
-    .filter((x) => healthFilter === "all" || x.health === healthFilter)
-    .map((x) => x.c);
+    .filter((x) => healthFilter === "all" || x.health === healthFilter);
+  // A big portfolio would fill the bowl. Show the ones that most need attention: at risk, then watch, then the largest.
+  const RANK = { at_risk: 0, watch: 1, healthy: 2 } as const;
+  const visible =
+    matching.length <= BOWL_LIMIT
+      ? matching.map((x) => x.c)
+      : [...matching]
+          .sort((a, b) => RANK[a.health] - RANK[b.health] || b.flags.length - a.flags.length || b.c.ceiling - a.c.ceiling)
+          .slice(0, BOWL_LIMIT)
+          .map((x) => x.c);
 
   const attention = rated
     .filter((x) => x.c.stage !== "closed" && x.health !== "healthy")
@@ -136,6 +145,11 @@ export function Dashboard({ all, settings, onOpen, goSettings, goReminders }: Pr
         </div>
       </div>
 
+      {matching.length > BOWL_LIMIT && (
+        <p className="bowl-limit muted small">
+          Showing the {BOWL_LIMIT} that most need attention, of {matching.length.toLocaleString()}. Use the filters above to see others, or the Contracts tab for the full list.
+        </p>
+      )}
       <Fishbowl contracts={visible} all={all} settings={settings} paused={paused} habitat={habitat} onOpen={onOpen} />
 
       <div className="legend" aria-label="Legend">

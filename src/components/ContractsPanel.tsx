@@ -5,9 +5,10 @@ import { Contract, Health, HEALTH_LABEL, Kind, KIND_LABEL, Settings, Stage, STAG
 import { HEALTH_ICON } from "./Fishbowl";
 import { ContractDetail } from "./ContractDetail";
 import { blankContract, ContractFields } from "./ContractForm";
+import { SheetImportPanel } from "./SheetImportPanel";
 import { ImportPanel } from "./ImportPanel";
 
-export type ContractsView = { mode: "list" } | { mode: "detail"; id: string } | { mode: "edit"; draft: Contract; isNew: boolean; back: ContractsView } | { mode: "import" };
+export type ContractsView = { mode: "list" } | { mode: "detail"; id: string } | { mode: "edit"; draft: Contract; isNew: boolean; back: ContractsView } | { mode: "import" } | { mode: "sheet" };
 
 interface Props {
   all: Contract[];
@@ -27,6 +28,7 @@ export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelet
   const [kind, setKind] = useState<Kind | "all">("all");
   const [stage, setStage] = useState<Stage | "all" | "open">("all");
   const [closedOpen, setClosedOpen] = useState(true);
+  const [notice, setNotice] = useState("");
   const [health, setHealth] = useState<Health | "all">("all");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
@@ -42,6 +44,20 @@ export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelet
         onSave={(list) => {
           onUpsert(list);
           setView({ mode: "detail", id: list[0].id });
+        }}
+      />
+    );
+
+  if (view.mode === "sheet")
+    return (
+      <SheetImportPanel
+        all={all}
+        settings={settings}
+        onCancel={() => setView({ mode: "list" })}
+        onSave={(list, summary) => {
+          onUpsert(list);
+          setNotice(summary);
+          setView({ mode: "list" });
         }}
       />
     );
@@ -194,6 +210,9 @@ export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelet
           <p className="lede">IQCs with their task orders and subcontracts, standalone contracts, and their health.</p>
         </div>
         <div className="row wrap">
+          <button className="btn" onClick={() => setView({ mode: "sheet" })}>
+            Import spreadsheet
+          </button>
           <button className="btn" onClick={() => setView({ mode: "import" })}>
             Add from document
           </button>
@@ -202,6 +221,15 @@ export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelet
           </button>
         </div>
       </header>
+
+      {notice && (
+        <div className="callout ok row" role="status">
+          <span className="grow">{notice}</span>
+          <button className="link" onClick={() => setNotice("")}>
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className="toolbar">
         <input className="search" type="search" placeholder="Search number, title, client, subcontractor…" aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -239,7 +267,7 @@ export function ContractsPanel({ all, settings, view, setView, onUpsert, onDelet
         <div className="empty card">
           <h2>No contracts yet</h2>
           <p className="muted">
-            Start with <strong>+ Add contract</strong>, or paste a contract's text with <strong>Add from document</strong>. Add an IQC first, then its task orders.
+            Start with <strong>+ Add contract</strong>, bring in many at once with <strong>Import spreadsheet</strong> (Excel, CSV or Smartsheet), or paste a contract's text with <strong>Add from document</strong>. Add an IQC first, then its task orders.
           </p>
         </div>
       ) : rows.length === 0 && closedRows.length === 0 ? (
