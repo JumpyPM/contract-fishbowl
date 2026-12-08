@@ -23,24 +23,26 @@ export interface FieldInfo {
   label: string;
   hint: string;
   aliases: string[];
+  example: string;
+  needed?: boolean;
 }
 
 /** The columns the import understands, with the headings people (and Smartsheet sheets) commonly use for them. */
 export const FIELDS: FieldInfo[] = [
-  { key: "number", label: "Contract number", hint: "Used to match rows to contracts already in the app", aliases: ["contract number", "contract no", "contract #", "contract id", "number", "no", "award number", "award no", "piid", "contract", "id"] },
-  { key: "title", label: "Title", hint: "", aliases: ["title", "contract title", "contract name", "name", "project", "project name", "description"] },
-  { key: "kind", label: "Type", hint: "IQC, Task order, Contract or Subcontract", aliases: ["type", "contract type", "record type", "kind", "vehicle", "category"] },
-  { key: "parent", label: "Parent number", hint: "For a task order, its IQC; for a subk, what it supports", aliases: ["parent", "parent number", "parent contract", "parent contract number", "under", "iqc", "idiq", "iqc number", "idiq number", "prime", "prime contract", "supports", "task order"] },
-  { key: "counterparty", label: "Client / subcontractor", hint: "", aliases: ["client", "customer", "agency", "client agency", "subcontractor", "sub", "vendor", "counterparty", "partner", "company", "organization"] },
-  { key: "pricing", label: "Pricing", hint: "FFP, CPFF, T&M, Labor hour, Cost reimbursement", aliases: ["pricing", "pricing type", "price type", "pricing structure", "contract pricing", "payment type", "compensation"] },
-  { key: "stage", label: "Stage", hint: "Drafting … Execution … Closed", aliases: ["stage", "status", "phase", "contract status", "contract stage"] },
-  { key: "popStart", label: "PoP start", hint: "", aliases: ["pop start", "pop start date", "start", "start date", "period of performance start", "effective date", "begin date"] },
-  { key: "popEnd", label: "PoP end", hint: "", aliases: ["pop end", "pop end date", "end", "end date", "period of performance end", "expiration", "expiration date", "expiry", "completion date"] },
-  { key: "ceiling", label: "Ceiling", hint: "", aliases: ["ceiling", "ceiling value", "contract ceiling", "value", "contract value", "total value", "tcv", "max value", "maximum value", "award amount", "amount"] },
-  { key: "obligated", label: "Obligated", hint: "", aliases: ["obligated", "obligation", "funded", "funding", "funded amount", "obligated amount"] },
-  { key: "spent", label: "Spent", hint: "", aliases: ["spent", "invoiced", "billed", "expended", "incurred", "actuals", "burn", "spent to date", "invoiced to date", "billed to date"] },
-  { key: "owner", label: "Contract manager", hint: "", aliases: ["owner", "contract manager", "manager", "cm", "contracts manager", "assigned to", "poc", "point of contact", "responsible"] },
-  { key: "notes", label: "Notes", hint: "", aliases: ["notes", "note", "comments", "comment", "remarks"] },
+  { key: "number", label: "Contract number", hint: "Used to match rows to contracts already in the app", aliases: ["contract number", "contract no", "contract #", "contract id", "number", "no", "award number", "award no", "piid", "contract", "id"], example: "IDIQ-25-0100", needed: true },
+  { key: "title", label: "Title", hint: "", aliases: ["title", "contract title", "contract name", "name", "project", "project name", "description"], example: "Treatment plant assessment" },
+  { key: "kind", label: "Type", hint: "IQC, Task order, Contract or Subcontract", aliases: ["type", "contract type", "record type", "kind", "vehicle", "category"], example: "IQC · Task order · Contract · Subcontract" },
+  { key: "parent", label: "Parent number", hint: "For a task order, its IQC; for a subk, what it supports", aliases: ["parent", "parent number", "parent contract", "parent contract number", "under", "iqc", "idiq", "iqc number", "idiq number", "prime", "prime contract", "supports", "task order"], example: "IDIQ-25-0100" },
+  { key: "counterparty", label: "Client / subcontractor", hint: "", aliases: ["client", "customer", "agency", "client agency", "subcontractor", "sub", "vendor", "counterparty", "partner", "company", "organization"], example: "State Water Board" },
+  { key: "pricing", label: "Pricing", hint: "FFP, CPFF, T&M, Labor hour, Cost reimbursement", aliases: ["pricing", "pricing type", "price type", "pricing structure", "contract pricing", "payment type", "compensation"], example: "FFP · CPFF · T&M · Labor hour · Cost reimbursement" },
+  { key: "stage", label: "Stage", hint: "Drafting … Execution … Closed", aliases: ["stage", "status", "phase", "contract status", "contract stage"], example: "Drafting · Negotiation · Compliance review · Signature · Execution · Renewal / option · Closeout · Closed" },
+  { key: "popStart", label: "PoP start", hint: "", aliases: ["pop start", "pop start date", "start", "start date", "period of performance start", "effective date", "begin date"], example: "2026-03-01 or 3/1/2026" },
+  { key: "popEnd", label: "PoP end", hint: "", aliases: ["pop end", "pop end date", "end", "end date", "period of performance end", "expiration", "expiration date", "expiry", "completion date"], example: "2027-02-28" },
+  { key: "ceiling", label: "Ceiling", hint: "", aliases: ["ceiling", "ceiling value", "contract ceiling", "value", "contract value", "total value", "tcv", "max value", "maximum value", "award amount", "amount"], example: "1200000 or $1.2M" },
+  { key: "obligated", label: "Obligated", hint: "", aliases: ["obligated", "obligation", "funded", "funding", "funded amount", "obligated amount"], example: "600000" },
+  { key: "spent", label: "Spent", hint: "", aliases: ["spent", "invoiced", "billed", "expended", "incurred", "actuals", "burn", "spent to date", "invoiced to date", "billed to date"], example: "450000" },
+  { key: "owner", label: "Contract manager", hint: "", aliases: ["owner", "contract manager", "manager", "cm", "contracts manager", "assigned to", "poc", "point of contact", "responsible"], example: "Priya Nair" },
+  { key: "notes", label: "Notes", hint: "", aliases: ["notes", "note", "comments", "comment", "remarks"], example: "Option year 1 due in March" },
 ];
 
 export const FIELD = Object.fromEntries(FIELDS.map((f) => [f.key, f])) as Record<FieldKey, FieldInfo>;
@@ -50,6 +52,11 @@ export type Grid = Cell[][];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9#]+/g, " ").trim();
 export const numKey = (s: string) => s.toLowerCase().replace(/[\s\-_./]+/g, "");
+/** Looser match for numbers written differently: ignores punctuation and leading zeros (IDIQ 25-100 ≈ IDIQ-25-0100). */
+export const looseKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\b0+(\d)/g, "$1").replace(/\s+/g, "");
+/** A cell that seems to hold two contract numbers, like "TO-0101 / TO-0102". */
+const twoNumbers = (s: string) => s.split(/\s*(?:[/;,&+|]|\band\b)\s*/i).filter((x) => /\d/.test(x) && x.length >= 3).length >= 2;
+const TOTAL_ROW = /^(grand\s+)?(sub)?totals?\b|^sum\b|^summary\b/i;
 
 /** Best guess of which field each column holds. Exact heading matches first, then headings that contain a known name. */
 export function guessMapping(headers: string[]): (FieldKey | null)[] {
@@ -275,6 +282,17 @@ export function planImport(body: Grid, mapping: (FieldKey | null)[], all: Contra
       rows.push({ line, action: "skip", contract: null, problems, error: "No contract number or title" });
       return;
     }
+    if (TOTAL_ROW.test(number) || TOTAL_ROW.test(title)) {
+      rows.push({ line, action: "skip", contract: null, problems, error: "Looks like a total row, not a contract" });
+      return;
+    }
+    // A row with only one filled cell (when the sheet has several columns) is usually a section heading, like "FY26 task orders".
+    const filledCells = mapping.filter((m, j) => m && text(row[j])).length;
+    if (filledCells === 1 && mapping.filter(Boolean).length >= 4) {
+      rows.push({ line, action: "skip", contract: null, problems, error: `Looks like a section heading ("${number || title}"), not a contract. If it is one, add more details to the row.` });
+      return;
+    }
+    if (number && twoNumbers(number)) problems.push(`Contract number "${number}" looks like more than one number; give each contract its own row`);
     const key = number ? numKey(number) : "";
     if (key && seen.has(key)) {
       const prev = rows[seen.get(key)!];
@@ -315,7 +333,16 @@ export function planImport(body: Grid, mapping: (FieldKey | null)[], all: Contra
     }
     for (const k of ["ceiling", "obligated", "spent"] as const) {
       if (!has(k)) continue;
-      const n = parseMoney(get(row, k));
+      let n = parseMoney(get(row, k));
+      if (n === undefined) {
+        // "$1.2M (pending mod)": use the amount at the start and say so
+        const lead = text(get(row, k)).match(/^\(?-?[$€£]?\s*[\d,]*\.?\d+\s*(?:k|m|mm|b|bn)?\b/i)?.[0];
+        const v = lead ? parseMoney(lead) : undefined;
+        if (v !== undefined && v !== null) {
+          n = v;
+          problems.push(`${FIELD[k].label} read as ${lead!.trim()}; the rest of "${text(get(row, k))}" was ignored`);
+        }
+      }
       if (n === undefined) problems.push(`${FIELD[k].label} "${text(get(row, k))}" isn't an amount`);
       else if (n !== null) {
         patch[k] = n;
@@ -329,6 +356,10 @@ export function planImport(body: Grid, mapping: (FieldKey | null)[], all: Contra
     if (contract.popStart && contract.popEnd && contract.popEnd < contract.popStart) problems.push("PoP ends before it starts");
     if (contract.ceiling > 0 && contract.spent > contract.ceiling) problems.push("Spent is more than the ceiling");
 
+    if (!existing && number) {
+      const near = all.find((c) => c.number && looseKey(c.number) === looseKey(number));
+      if (near) problems.push(`Looks like ${near.number}, already in the app, written differently; added as a new contract. Use the same number to update it instead.`);
+    }
     if (key) seen.set(key, rows.length);
     rows.push({ line, action: existing ? "update" : "add", contract, existing, problems, parentNumber: text(get(row, "parent")) || undefined, typed: !!patch.kind });
   });
@@ -337,10 +368,20 @@ export function planImport(body: Grid, mapping: (FieldKey | null)[], all: Contra
   const live = rows.filter((r) => r.action !== "skip" && r.contract);
   const sheetByNum = new Map(live.filter((r) => r.contract!.number).map((r) => [numKey(r.contract!.number), r.contract!]));
   const findParent = (n: string) => sheetByNum.get(numKey(n)) ?? existingByNum.get(numKey(n));
+  const looseIndex = new Map<string, Contract>();
+  for (const c of [...all, ...live.map((r) => r.contract!)]) if (c.number) looseIndex.set(looseKey(c.number), c);
   for (const r of live) {
     const c = r.contract!;
     if (r.parentNumber) {
-      const p = findParent(r.parentNumber);
+      if (twoNumbers(r.parentNumber)) r.problems.push(`Parent "${r.parentNumber}" looks like more than one number; only one parent is allowed`);
+      let p = findParent(r.parentNumber);
+      if (!p) {
+        const near = looseIndex.get(looseKey(r.parentNumber));
+        if (near && near.id !== c.id) {
+          p = near;
+          r.problems.push(`Parent "${r.parentNumber}" matched to ${near.number} (written differently)`);
+        }
+      }
       if (!p) r.problems.push(`Parent "${r.parentNumber}" not found; imported at the top level`);
       else if (p.id === c.id) r.problems.push("Lists itself as its parent; ignored");
       else c.parentId = p.id;

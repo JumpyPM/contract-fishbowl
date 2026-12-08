@@ -115,6 +115,10 @@ export function HelpPanel({ goSettings }: { goSettings: () => void }) {
           <li>Review the rows: what's new, what updates an existing contract, and any warnings (a date it can't read, a parent it can't find). Nothing is saved until you click Import.</li>
         </ol>
         <p>
+          <strong>Set up the sheet first:</strong> one row per contract and one heading row; no total, subtotal or section rows; one contract per cell; notes in their own column, not mixed into amounts or dates; and a
+          Parent number column instead of indents. The import page shows a full checklist and the columns it understands, and the review step flags rows that look like totals or headings.
+        </p>
+        <p>
           Rows are matched to existing contracts by <strong>contract number</strong>, so you can re-import an updated sheet without making copies. Only the columns you import are changed; steps, payments and notes added in the app are kept. To keep
           task orders under their IQC, include a <strong>Parent number</strong> column.
         </p>

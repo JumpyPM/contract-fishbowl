@@ -129,6 +129,7 @@ export function SheetImportPanel({ all, settings, onSave, onCancel }: Props) {
 
       {step === "source" && (
         <>
+          <SheetGuide />
           <div className="segmented" role="tablist" aria-label="Where from">
             {(
               [
@@ -217,6 +218,26 @@ export function SheetImportPanel({ all, settings, onSave, onCancel }: Props) {
                 Any column names work; you match them to Contract Fishbowl's fields on the next step. Use a column such as "Parent" or "IQC" holding the parent's contract number to keep task orders under their IQC, because
                 Smartsheet's row indents aren't included in exports. Importing the same sheet again later updates the contracts it already added, by contract number.
               </p>
+              <h3>Setting up the sheet in Smartsheet</h3>
+              <ul className="bullets small-bullets">
+                <li>
+                  <strong>Starting fresh?</strong> Download the{" "}
+                  <a href="./templates/contract-import-template.xlsx" download>
+                    Excel template
+                  </a>{" "}
+                  and bring it into Smartsheet with its import option for Excel files. The columns are then right from day one.
+                </li>
+                <li>
+                  Make <strong>Type</strong>, <strong>Stage</strong> and <strong>Pricing</strong> drop-down columns with the values in the column guide above, so everyone picks the same words.
+                </li>
+                <li>
+                  Make <strong>PoP start</strong> and <strong>PoP end</strong> date columns, and <strong>Ceiling</strong>, <strong>Obligated</strong> and <strong>Spent</strong> plain number or currency columns, with no notes typed in.
+                </li>
+                <li>
+                  If you group task orders under their IQC with indents, keep that, but also fill in a <strong>Parent number</strong> column. Indents don't survive the export.
+                </li>
+                <li>Remove summary, total or section rows from the sheet (or from the exported file). Open the exported file once to check it looks like one row per contract.</li>
+              </ul>
               <p className="muted small">
                 Why not a live connection? Smartsheet doesn't let web pages call its API directly from the browser, and Contract Fishbowl has no server of its own, so your Smartsheet login would have to pass through
                 someone else's server. Exporting keeps your data between you and Smartsheet.
@@ -436,5 +457,82 @@ function ReviewTable({ rows, plannedRows, all, currency }: { rows: PlannedRow[];
       })}
       {rows.length > PREVIEW_LIMIT && <p className="muted small rmore">…and {rows.length - PREVIEW_LIMIT} more rows, which will be imported the same way.</p>}
     </div>
+  );
+}
+
+const GUIDE_KEY = "fishbowl:import-guide-closed";
+
+/** What a sheet should look like before it's uploaded, so rows and columns line up. */
+function SheetGuide() {
+  const [open, setOpen] = useState(() => localStorage.getItem(GUIDE_KEY) !== "1");
+  return (
+    <details
+      className="card sheet-guide"
+      open={open}
+      onToggle={(e) => {
+        const o = (e.target as HTMLDetailsElement).open;
+        setOpen(o);
+        localStorage.setItem(GUIDE_KEY, o ? "0" : "1");
+      }}
+    >
+      <summary>
+        <strong>Before you upload: set up your sheet</strong>
+        <span className="muted small"> · 2 minutes that save you fixing rows later</span>
+      </summary>
+      <div className="two-col guide-cols">
+        <div>
+          <h3>Do</h3>
+          <ul className="guide-list do">
+            <li>One row per contract, IQC, task order or subcontract.</li>
+            <li>One heading row at the top, with each column's name.</li>
+            <li>A contract number on every row, written the same way everywhere it appears.</li>
+            <li>
+              A <strong>Parent number</strong> column for task orders (their IQC) and subcontracts (what they support).
+            </li>
+            <li>Dates in date columns and amounts in number columns.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Avoid</h3>
+          <ul className="guide-list dont">
+            <li>Total, subtotal or section-heading rows ("FY26 task orders").</li>
+            <li>Two contracts in one cell ("TO-0101 / TO-0102") or one contract over two rows.</li>
+            <li>Notes mixed into numbers ("$1.2M pending mod"). Put them in a Notes column.</li>
+            <li>Merged cells, or several heading rows stacked on top of each other.</li>
+            <li>Showing hierarchy only with indents or colours; they don't come through.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Columns the import understands</h3>
+      <p className="muted small">Your names don't have to match: you'll confirm which column is which before anything is saved. Leave out any you don't track.</p>
+      <div className="guide-table" role="table" aria-label="Columns">
+        <div className="grow-row ghead" role="row">
+          <span role="columnheader">Column</span>
+          <span role="columnheader">Needed?</span>
+          <span role="columnheader">Example or accepted values</span>
+        </div>
+        {FIELDS.map((f) => (
+          <div className="grow-row" role="row" key={f.key}>
+            <span role="cell">
+              <strong>{f.label}</strong>
+              {f.hint && (f.key === "number" || f.key === "parent") && <span className="muted small"> · {f.hint}</span>}
+            </span>
+            <span role="cell">{f.needed ? <span className="tag tag-need">Yes*</span> : <span className="muted">Optional</span>}</span>
+            <span role="cell" className="mono-ish">
+              {f.example}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="muted small">* Each row needs a contract number or, failing that, a title. Without a number, re-importing can't recognise the contract and adds a copy.</p>
+      <div className="row wrap">
+        <a className="btn quiet small" href="./templates/contract-import-template.xlsx" download>
+          ⬇ Excel template (with drop-downs)
+        </a>
+        <a className="btn quiet small" href="./templates/contract-import-template.csv" download>
+          ⬇ CSV template
+        </a>
+      </div>
+    </details>
   );
 }
