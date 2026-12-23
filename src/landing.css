@@ -1,0 +1,121 @@
+/* Contract Fishbowl home page. A deep-sea band with the live bowl in it, then plain white sections.
+   Deep sea and white carry the page; sky is for small marks on dark, signal pink only for the main button. */
+.fb-landing {
+  --pine: #0a2540;
+  --pine-2: #12355c;
+  --mint: #ff5c8a;
+  --paper: #ffffff;
+  --ink: #0d1b2a;
+  --soft: #56627a;
+  --rule: #dde3ec;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+:root[data-theme="dark"] .fb-landing {
+  --paper: #0b111a;
+  --ink: #e6ecf3;
+  --soft: #9aa7b8;
+  --rule: #243042;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .fb-landing { --paper: #0b111a; --ink: #e6ecf3; --soft: #9aa7b8; --rule: #243042; }
+}
+
+.fb-landing .lp-band { padding: clamp(40px, 6vw, 88px) max(5vw, 16px); }
+.fb-landing .lp-band > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+.fb-landing h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.1; margin: 0 0 8px; font-weight: 600; letter-spacing: -0.01em; }
+.fb-landing .lp-sub { color: var(--soft); margin: 0 0 28px; max-width: 60ch; }
+
+/* The dark band: nav and hero */
+.fb-landing .lp-dark { background: var(--pine); color: #eef4fa; padding: 20px max(5vw, 16px) 0; }
+.fb-landing .lp-dark > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+.fb-landing .lp-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.fb-landing .lp-mark { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 1.05rem; }
+.fb-landing .lp-nav nav { display: flex; gap: 22px; }
+.fb-landing .lp-nav a { color: inherit; text-decoration: none; opacity: 0.85; }
+.fb-landing .lp-nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+
+.fb-landing .lp-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 64px); align-items: end; margin-top: clamp(36px, 6vw, 80px); }
+.fb-landing .lp-hero-copy { padding-bottom: clamp(40px, 6vw, 88px); }
+.fb-landing h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 20px; }
+.fb-landing .lp-lede { font-size: 1.08rem; line-height: 1.6; color: #c9d8e8; margin: 0 0 30px; max-width: 52ch; }
+.fb-landing .lp-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.fb-landing .cta-primary {
+  font: inherit; font-weight: 600; font-size: 1.02rem; cursor: pointer;
+  background: var(--mint); color: #2a0614; border: 0; border-radius: 6px; padding: 13px 22px; min-height: 48px;
+}
+.fb-landing .cta-primary:hover { background: #ff7aa0; }
+.fb-landing .cta-secondary { font: inherit; cursor: pointer; background: none; border: 0; padding: 8px 0; color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.45); }
+.fb-landing .cta-secondary:hover { text-decoration-color: currentColor; }
+.fb-landing .lp-note { font-size: 0.88rem; color: #9db6cf; margin: 18px 0 0; }
+
+/* The live bowl sits on the bottom edge of the band */
+.fb-landing .lp-bowl { margin: 0; align-self: end; }
+.fb-landing .lp-bowl .bowl { border: 0; border-radius: 8px 8px 0 0; }
+.fb-landing .lp-bowl figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding: 12px 0 14px; font-size: 0.88rem; color: #9db6cf; }
+.fb-landing .lp-pets { display: inline-flex; gap: 2px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 2px; }
+.fb-landing .lp-pets button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; color: #c9d8e8; --glyph-eye: #0a2540; }
+.fb-landing .lp-pets button:hover { color: #fff; }
+.fb-landing .lp-pets button.on { background: #8fd3ff; color: #0a2540; --glyph-eye: #8fd3ff; }
+.fb-landing .lp-pets button.on .pet-glyph { color: #0a2540; }
+.fb-landing .lp-pets button:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+
+/* Flags: a heading on the left, a plain list on the right */
+.fb-landing .lp-flags-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px clamp(28px, 4vw, 64px); }
+.fb-landing .lp-flags ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 40px; }
+.fb-landing .lp-flags li { break-inside: avoid; padding: 10px 0 10px 18px; border-top: 1px solid var(--rule); position: relative; line-height: 1.45; }
+.fb-landing .lp-flags li::before { content: ""; position: absolute; left: 0; top: 17px; width: 8px; height: 8px; border-radius: 50%; background: #c2412d; }
+
+/* Screens: a list on the left, the picture on the right */
+.fb-landing .lp-screens-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 56px); align-items: start; margin-top: 24px; }
+.fb-landing .lp-screen-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.fb-landing .lp-screen-list button {
+  all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; padding: 14px 0 14px 16px;
+  border-bottom: 1px solid var(--rule); border-left: 3px solid transparent;
+}
+.fb-landing .lp-screen-list button:focus-visible { outline: 2px solid #1d5f9e; outline-offset: 2px; }
+.fb-landing .lp-screen-list strong { display: block; font-weight: 600; }
+.fb-landing .lp-screen-list span { display: none; color: var(--soft); font-size: 0.94rem; line-height: 1.5; margin-top: 4px; }
+.fb-landing .lp-screen-list button.on { border-left-color: #1d5f9e; }
+.fb-landing .lp-screen-list button.on span { display: block; }
+.fb-landing .lp-screen-list button:not(.on):hover strong { color: #1d5f9e; }
+.fb-landing .lp-screen-view { margin: 0; position: sticky; top: 24px; }
+.fb-landing .lp-screen-view img { display: block; width: 100%; border: 1px solid var(--rule); border-radius: 6px; }
+.fb-landing .lp-screen-view figcaption { font-size: 0.85rem; color: var(--soft); margin-top: 10px; }
+
+.fb-landing .lp-screens { background: #eef4fa; }
+:root[data-theme="dark"] .fb-landing .lp-screens { background: #111a26; }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] .fb-landing .lp-screens { background: #111a26; } }
+
+/* Data: three short statements */
+.fb-landing .lp-data-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; margin-top: 20px; }
+.fb-landing .lp-data-cols p { margin: 0; line-height: 1.6; color: var(--soft); }
+.fb-landing .lp-data-cols strong { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+
+/* Questions */
+.fb-landing .lp-faq { border-top: 1px solid var(--rule); }
+.fb-landing .lp-faq dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 48px; margin: 24px auto 36px; }
+.fb-landing .lp-faq dt { font-weight: 600; margin-bottom: 4px; }
+.fb-landing .lp-faq dd { margin: 0; color: var(--soft); line-height: 1.6; }
+.fb-landing .lp-faq .cta-primary { display: block; margin-left: max(0px, calc((100% - 1240px) / 2)); background: var(--pine); color: #fff; }
+.fb-landing .lp-faq .cta-primary:hover { background: var(--pine-2); }
+
+.fb-landing .lp-foot { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 22px max(5vw, 16px); border-top: 1px solid var(--rule); font-size: 0.88rem; color: var(--soft); margin-top: auto; }
+.fb-landing .lp-foot .lp-mark { color: var(--ink); font-size: 0.95rem; }
+.fb-landing .lp-foot a { color: inherit; }
+
+@media (max-width: 900px) {
+  .fb-landing .lp-hero { grid-template-columns: minmax(0, 1fr); }
+  .fb-landing .lp-hero-copy { padding-bottom: 0; }
+  .fb-landing .lp-flags-grid { grid-template-columns: minmax(0, 1fr); }
+  .fb-landing .lp-flags ul { columns: 1; }
+  .fb-landing .lp-screens-grid { grid-template-columns: minmax(0, 1fr); }
+  .fb-landing .lp-screen-view { position: static; order: -1; }
+  .fb-landing .lp-data-cols, .fb-landing .lp-faq dl { grid-template-columns: minmax(0, 1fr); }
+}
+:root[data-theme="dark"] .fb-landing .lp-faq .cta-primary { background: var(--mint); color: #2a0614; }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] .fb-landing .lp-faq .cta-primary { background: var(--mint); color: #2a0614; } }

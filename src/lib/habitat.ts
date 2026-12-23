@@ -5,7 +5,6 @@ export type Habitat = "fish" | "hamster" | "lizard";
 
 export interface HabitatInfo {
   id: Habitat;
-  emoji: string;
   label: string; // the animals, for the picker
   home: string; // the enclosure
   verb: string; // what they do when not paused
@@ -13,9 +12,9 @@ export interface HabitatInfo {
 }
 
 export const HABITATS: HabitatInfo[] = [
-  { id: "fish", emoji: "🐟", label: "Fish", home: "fishbowl", verb: "Swim", near: "swim near" },
-  { id: "hamster", emoji: "🐹", label: "Hamsters", home: "hamster cage", verb: "Scurry", near: "scurry around" },
-  { id: "lizard", emoji: "🦎", label: "Lizards", home: "terrarium", verb: "Wander", near: "bask near" },
+  { id: "fish", label: "Fish", home: "fishbowl", verb: "Swim", near: "swim near" },
+  { id: "hamster", label: "Hamsters", home: "hamster cage", verb: "Scurry", near: "scurry around" },
+  { id: "lizard", label: "Lizards", home: "terrarium", verb: "Wander", near: "bask near" },
 ];
 
 export const habitatInfo = (h: Habitat): HabitatInfo => HABITATS.find((x) => x.id === h) ?? HABITATS[0];

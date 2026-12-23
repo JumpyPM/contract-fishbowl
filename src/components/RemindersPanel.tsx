@@ -178,7 +178,7 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
 
       <div className="row end own-row">
         <button className="btn" onClick={() => setWriting(true)} disabled={writing}>
-          ✎ Write my own reminder
+          Write my own reminder
         </button>
       </div>
       {writing && (
@@ -241,7 +241,7 @@ export function RemindersPanel({ all, settings, setSettings, onUpsert, focusId, 
                             <span className="step-title">
                               <span className="tag">{i.kind}</span> {i.title}
                             </span>
-                            {i.waiting.length > 0 && <span className="waits">⧗ Still waiting for {i.waiting.join("; ")}</span>}
+                            {i.waiting.length > 0 && <span className="waits">Still waiting for {i.waiting.join("; ")}</span>}
                             <span className="sub">
                               {i.contract} · <span className={late ? "text-danger" : ""}>{dueLabel(i.due)}</span>
                               {i.lastRemindedAt && ` · last reminded ${formatDate(i.lastRemindedAt.slice(0, 10))}`}

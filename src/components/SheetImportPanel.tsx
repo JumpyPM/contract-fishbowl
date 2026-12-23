@@ -379,10 +379,10 @@ function Templates({ onSample, busy }: { onSample: () => void; busy: boolean }) 
       <span className="muted small">Starting from scratch? Use the template: it has the columns, drop-down lists and examples.</span>
       <div className="row wrap">
         <a className="btn quiet small" href="./templates/contract-import-template.xlsx" download>
-          ⬇ Excel template
+          Excel template
         </a>
         <a className="btn quiet small" href="./templates/contract-import-template.csv" download>
-          ⬇ CSV template
+          CSV template
         </a>
         <button className="btn quiet small" onClick={onSample} disabled={busy}>
           Try it with the sample
@@ -527,10 +527,10 @@ function SheetGuide() {
       <p className="muted small">* Each row needs a contract number or, failing that, a title. Without a number, re-importing can't recognise the contract and adds a copy.</p>
       <div className="row wrap">
         <a className="btn quiet small" href="./templates/contract-import-template.xlsx" download>
-          ⬇ Excel template (with drop-downs)
+          Download the Excel template (with drop-downs)
         </a>
         <a className="btn quiet small" href="./templates/contract-import-template.csv" download>
-          ⬇ CSV template
+          CSV template
         </a>
       </div>
     </details>

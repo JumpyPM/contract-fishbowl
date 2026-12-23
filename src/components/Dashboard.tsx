@@ -6,6 +6,7 @@ import { today } from "../lib/storage";
 import { Contract, Health, HEALTH_LABEL, Kind, KIND_LABEL, Settings, STAGE_LABEL } from "../lib/types";
 import { HABITATS, habitatInfo, useHabitat } from "../lib/habitat";
 import { Fishbowl, HEALTH_ICON } from "./Fishbowl";
+import { PetGlyph } from "./PetGlyph";
 
 interface Props {
   all: Contract[];
@@ -135,7 +136,7 @@ export function Dashboard({ all, settings, onOpen, goSettings, goReminders }: Pr
           <div className="segmented habitat-pick" role="radiogroup" aria-label="Animals">
             {HABITATS.map((h) => (
               <button key={h.id} role="radio" aria-checked={habitat === h.id} aria-label={h.label} title={`${h.label} (${h.home})`} className={habitat === h.id ? "on" : ""} onClick={() => setHabitat(h.id)}>
-                {h.emoji}
+                <PetGlyph habitat={h.id} />
               </button>
             ))}
           </div>

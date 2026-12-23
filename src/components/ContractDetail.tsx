@@ -335,7 +335,7 @@ function StepList({ c, all, onChange, t }: { c: Contract; all: Contract[]; onCha
               </span>
               {!s.done && waitingFor(s, all, index).length > 0 && (
                 <span className="waits">
-                  ⧗ Waits for{" "}
+                  Waits for{" "}
                   {waitingFor(s, all, index)
                     .map((w) => `${w.step.title}${w.contract.id !== c.id ? ` (${w.contract.number})` : ""}`)
                     .join("; ")}
@@ -359,7 +359,7 @@ function StepList({ c, all, onChange, t }: { c: Contract; all: Contract[]; onCha
                   else patch(s.id, { dependsOn: [...(s.dependsOn ?? []), v] });
                 }}
               >
-                <option value="">⧗ Waits for…</option>
+                <option value="">Waits for…</option>
                 {stepOptions(c, all)
                   .filter((o) => o.step.id !== s.id && !(s.dependsOn ?? []).includes(o.step.id) && !stepLoops(all, s.id, o.step.id))
                   .map((o) => (
